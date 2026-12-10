@@ -1,5 +1,6 @@
 <script lang="ts">
-  let title = $state('Solitario');
+  import './shell/styles/classic2000.css';
+  import SolitaireApp from './shell/SolitaireApp.svelte';
 </script>
 
-<main>{title}</main>
+<SolitaireApp />

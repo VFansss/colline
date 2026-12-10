@@ -174,6 +174,14 @@ export class SolitaireRenderer {
     }
   }
 
+  interruptCascade(): boolean {
+    if (!this.cascadeStop) {
+      return false;
+    }
+    this.stopCascade(true);
+    return true;
+  }
+
   getState(): GameState {
     return this.engine.getState();
   }
