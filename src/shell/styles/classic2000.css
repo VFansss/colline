@@ -594,6 +594,73 @@ body {
   z-index: 80;
 }
 
+.about-window {
+  position: fixed;
+  width: 440px;
+  max-width: calc(100vw - 16px);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 80;
+}
+
+.lang-window.is-top,
+.about-window.is-top {
+  z-index: 88;
+}
+
+.about-crt-screen {
+  background: radial-gradient(
+    ellipse at 30% 25%,
+    #252c3d 0%,
+    #141926 52%,
+    #090c12 100%
+  );
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #000000;
+  padding: 52px 24px 42px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.about-shutdown-text {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.24;
+  color: #f4a46c;
+  text-shadow:
+    0 0 10px rgba(244, 152, 82, 0.45),
+    1px 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.about-shutdown-line {
+  display: block;
+}
+
+.about-github-link {
+  margin-top: 28px;
+  font-family: Tahoma, 'MS Sans Serif', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8c89c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  word-break: break-all;
+}
+
+.about-github-link:hover,
+.about-github-link:focus-visible {
+  color: #ffffff;
+}
+
 .lang-hint {
   margin: 8px 0 0;
   font-size: 11px;
@@ -617,11 +684,32 @@ body {
     justify-content: stretch;
   }
 
-  .win2k-window:not(.lang-window) {
+  .win2k-window:not(.lang-window):not(.about-window) {
     width: 100%;
     height: calc(100dvh - 28px);
     box-shadow: none;
     padding: 1px;
+  }
+
+  .taskbar-app-btn {
+    min-width: 0;
+    max-width: 112px;
+    padding: 0 5px;
+    gap: 4px;
+  }
+
+  .taskbar-app-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .about-crt-screen {
+    padding: 36px 14px 30px;
+  }
+
+  .about-shutdown-text {
+    font-size: 19px;
   }
 
   .client-area {

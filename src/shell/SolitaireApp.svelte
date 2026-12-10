@@ -15,6 +15,7 @@
     createDefaultCardAtlas,
     type CardAtlas,
   } from '../renderer/solitaire';
+  import AboutApp from './components/AboutApp.svelte';
   import DeckDialog from './components/DeckDialog.svelte';
   import LanguageApp from './components/LanguageApp.svelte';
   import OptionsDialog from './components/OptionsDialog.svelte';
@@ -25,7 +26,7 @@
   import { drawSolitaireIcon } from './icons';
 
   type ActiveDialog = 'options' | 'deck' | 'win' | null;
-  type FocusedApp = 'solitaire' | 'language';
+  type FocusedApp = 'about' | 'language' | 'solitaire';
 
   const engine = new SolitaireEngine(DEFAULT_OPTIONS, Date.now() | 0);
 
@@ -38,7 +39,9 @@
   let isMinimized = $state<boolean>(false);
   let isClosed = $state<boolean>(false);
 
-  // Separate Taskbar Language App window state
+  // Separate Taskbar About & Language App window states
+  let aboutOpen = $state<boolean>(false);
+  let aboutMinimized = $state<boolean>(false);
   let languageOpen = $state<boolean>(false);
   let languageMinimized = $state<boolean>(false);
   let focusedApp = $state<FocusedApp>('solitaire');
@@ -165,7 +168,9 @@
     activeDialog = null;
     isClosed = true;
     isMinimized = false;
-    if (languageOpen && !languageMinimized) {
+    if (aboutOpen && !aboutMinimized) {
+      focusedApp = 'about';
+    } else if (languageOpen && !languageMinimized) {
       focusedApp = 'language';
     }
   }
@@ -176,6 +181,16 @@
     focusedApp = 'solitaire';
     engine.deal((Date.now() | 0) >>> 0);
     hud = engine.getHudSnapshot();
+  }
+
+  function pickFallbackFocus(exclude?: FocusedApp): void {
+    if (exclude !== 'solitaire' && !isClosed && !isMinimized) {
+      focusedApp = 'solitaire';
+    } else if (exclude !== 'about' && aboutOpen && !aboutMinimized) {
+      focusedApp = 'about';
+    } else if (exclude !== 'language' && languageOpen && !languageMinimized) {
+      focusedApp = 'language';
+    }
   }
 
   function handleSelectSolitaireTask(): void {
@@ -191,11 +206,29 @@
     if (focusedApp === 'solitaire') {
       menuOpen = false;
       isMinimized = true;
-      if (languageOpen && !languageMinimized) {
-        focusedApp = 'language';
-      }
+      pickFallbackFocus('solitaire');
     } else {
       focusedApp = 'solitaire';
+    }
+  }
+
+  function handleSelectAboutTask(): void {
+    if (!aboutOpen) {
+      aboutOpen = true;
+      aboutMinimized = false;
+      focusedApp = 'about';
+      return;
+    }
+    if (aboutMinimized) {
+      aboutMinimized = false;
+      focusedApp = 'about';
+      return;
+    }
+    if (focusedApp === 'about') {
+      aboutMinimized = true;
+      pickFallbackFocus('about');
+    } else {
+      focusedApp = 'about';
     }
   }
 
@@ -213,9 +246,7 @@
     }
     if (focusedApp === 'language') {
       languageMinimized = true;
-      if (!isClosed && !isMinimized) {
-        focusedApp = 'solitaire';
-      }
+      pickFallbackFocus('language');
     } else {
       focusedApp = 'language';
     }
@@ -274,9 +305,14 @@
         menuOpen = false;
         return;
       }
+      if (aboutOpen && !aboutMinimized && focusedApp === 'about') {
+        aboutOpen = false;
+        pickFallbackFocus('about');
+        return;
+      }
       if (languageOpen && !languageMinimized && focusedApp === 'language') {
         languageOpen = false;
-        if (!isClosed && !isMinimized) focusedApp = 'solitaire';
+        pickFallbackFocus('language');
         return;
       }
     }
@@ -380,9 +416,7 @@
             onclick={() => {
               menuOpen = false;
               isMinimized = true;
-              if (languageOpen && !languageMinimized) {
-                focusedApp = 'language';
-              }
+              pickFallbackFocus('solitaire');
             }}
           >
             _
@@ -500,6 +534,24 @@
     </div>
   {/if}
 
+  {#if aboutOpen && !aboutMinimized}
+    <AboutApp
+      focused={focusedApp === 'about'}
+      onFocus={() => {
+        focusedApp = 'about';
+      }}
+      onMinimize={() => {
+        aboutMinimized = true;
+        pickFallbackFocus('about');
+      }}
+      onClose={() => {
+        aboutOpen = false;
+        aboutMinimized = false;
+        pickFallbackFocus('about');
+      }}
+    />
+  {/if}
+
   {#if languageOpen && !languageMinimized}
     <LanguageApp
       focused={focusedApp === 'language'}
@@ -508,12 +560,12 @@
       }}
       onMinimize={() => {
         languageMinimized = true;
-        if (!isClosed && !isMinimized) focusedApp = 'solitaire';
+        pickFallbackFocus('language');
       }}
       onClose={() => {
         languageOpen = false;
         languageMinimized = false;
-        if (!isClosed && !isMinimized) focusedApp = 'solitaire';
+        pickFallbackFocus('language');
       }}
     />
   {/if}
@@ -552,14 +604,18 @@
   {/if}
 
   <Taskbar
-    solitaireOpen={!isClosed}
-    solitaireMinimized={isMinimized}
-    solitaireFocused={focusedApp === 'solitaire'}
+    {aboutOpen}
+    {aboutMinimized}
+    aboutFocused={focusedApp === 'about'}
     {languageOpen}
     {languageMinimized}
     languageFocused={focusedApp === 'language'}
+    solitaireOpen={!isClosed}
+    solitaireMinimized={isMinimized}
+    solitaireFocused={focusedApp === 'solitaire'}
     {activeLocale}
-    onSelectSolitaire={handleSelectSolitaireTask}
+    onSelectAbout={handleSelectAboutTask}
     onSelectLanguage={handleSelectLanguageTask}
+    onSelectSolitaire={handleSelectSolitaireTask}
   />
 </div>

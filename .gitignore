@@ -7,3 +7,4 @@ test-results/
 *.dll
 *.log
 src/paraglide/
+.impeccable/hook.cache.json

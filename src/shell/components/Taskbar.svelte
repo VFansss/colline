@@ -1,30 +1,38 @@
 <script lang="ts">
   import { m } from '../../paraglide/messages';
   import type { Locale } from '../../paraglide/runtime';
-  import { drawGlobeIcon, drawSolitaireIcon } from '../icons';
+  import { drawAboutIcon, drawGlobeIcon, drawSolitaireIcon } from '../icons';
 
   interface Props {
-    solitaireOpen: boolean;
-    solitaireMinimized: boolean;
-    solitaireFocused: boolean;
+    aboutOpen: boolean;
+    aboutMinimized: boolean;
+    aboutFocused: boolean;
     languageOpen: boolean;
     languageMinimized: boolean;
     languageFocused: boolean;
+    solitaireOpen: boolean;
+    solitaireMinimized: boolean;
+    solitaireFocused: boolean;
     activeLocale: Locale;
-    onSelectSolitaire: () => void;
+    onSelectAbout: () => void;
     onSelectLanguage: () => void;
+    onSelectSolitaire: () => void;
   }
 
   let {
-    solitaireOpen,
-    solitaireMinimized,
-    solitaireFocused,
+    aboutOpen,
+    aboutMinimized,
+    aboutFocused,
     languageOpen,
     languageMinimized,
     languageFocused,
+    solitaireOpen,
+    solitaireMinimized,
+    solitaireFocused,
     activeLocale,
-    onSelectSolitaire,
+    onSelectAbout,
     onSelectLanguage,
+    onSelectSolitaire,
   }: Props = $props();
 </script>
 
@@ -34,18 +42,18 @@
       type="button"
       class={[
         'taskbar-app-btn',
-        { 'is-active': solitaireOpen && !solitaireMinimized && solitaireFocused },
+        { 'is-active': aboutOpen && !aboutMinimized && aboutFocused },
       ]}
-      onclick={onSelectSolitaire}
+      onclick={onSelectAbout}
     >
       <canvas
-        {@attach drawSolitaireIcon}
+        {@attach drawAboutIcon}
         class="title-icon"
         width="16"
         height="16"
         aria-hidden="true"
       ></canvas>
-      <span>{m.app_title()}</span>
+      <span>{m.about_app_title()}</span>
     </button>
 
     <button
@@ -64,6 +72,24 @@
         aria-hidden="true"
       ></canvas>
       <span>{m.lang_app_title()}</span>
+    </button>
+
+    <button
+      type="button"
+      class={[
+        'taskbar-app-btn',
+        { 'is-active': solitaireOpen && !solitaireMinimized && solitaireFocused },
+      ]}
+      onclick={onSelectSolitaire}
+    >
+      <canvas
+        {@attach drawSolitaireIcon}
+        class="title-icon"
+        width="16"
+        height="16"
+        aria-hidden="true"
+      ></canvas>
+      <span>{m.app_title()}</span>
     </button>
   </div>
 

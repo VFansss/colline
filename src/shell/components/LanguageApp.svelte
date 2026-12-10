@@ -20,7 +20,7 @@
 </script>
 
 <div
-  class="win2k-window lang-window"
+  class={['win2k-window', 'lang-window', { 'is-top': focused }]}
   role="dialog"
   aria-labelledby="lang-app-title"
   tabindex="-1"

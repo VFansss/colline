@@ -50,3 +50,30 @@ export const drawGlobeIcon: Attachment<HTMLCanvasElement> = (canvas) => {
   ctx.fillStyle = '#9AD6F4';
   ctx.fillRect(4, 3, 2, 1);
 };
+
+export const drawAboutIcon: Attachment<HTMLCanvasElement> = (canvas) => {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, 16, 16);
+
+  // Original 16x16 pixel retro CRT monitor icon
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(1, 1, 14, 11);
+  ctx.fillRect(5, 12, 6, 2);
+  ctx.fillRect(3, 14, 10, 1);
+
+  // Bezel
+  ctx.fillStyle = '#D4D0C8';
+  ctx.fillRect(2, 2, 12, 9);
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(6, 12, 4, 2);
+  ctx.fillRect(4, 14, 8, 1);
+
+  // Dark CRT screen + warm amber shutdown lines
+  ctx.fillStyle = '#121824';
+  ctx.fillRect(3, 3, 10, 7);
+  ctx.fillStyle = '#F09858';
+  ctx.fillRect(4, 5, 8, 1);
+  ctx.fillRect(5, 7, 6, 1);
+};

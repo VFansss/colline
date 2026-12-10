@@ -52,5 +52,9 @@
   "lang_it": "Italiano",
   "lang_en": "English",
   "lang_hint": "Changes apply immediately without resetting your current game.",
-  "lang_browser_default": "Use browser default"
+  "lang_browser_default": "Use browser default",
+  "about_app_title": "About",
+  "about_shutdown_line1": "It's now safe to turn off",
+  "about_shutdown_line2": "your computer.",
+  "about_github_label": "github.com/VFansss/colline"
 }

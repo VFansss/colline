@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-12-10T23:11:16.340Z",
+        "reason": "intentional retro 2000s shutdown screen font matching reference screenshot"
+      }
+    ]
+  }
+}

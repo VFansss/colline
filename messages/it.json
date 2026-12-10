@@ -52,5 +52,9 @@
   "lang_it": "Italiano",
   "lang_en": "English",
   "lang_hint": "La lingua cambia subito senza interrompere la partita in corso.",
-  "lang_browser_default": "Usa lingua del browser"
+  "lang_browser_default": "Usa lingua del browser",
+  "about_app_title": "Informazioni",
+  "about_shutdown_line1": "Ora si può spegnere",
+  "about_shutdown_line2": "il computer.",
+  "about_github_label": "github.com/VFansss/colline"
 }
