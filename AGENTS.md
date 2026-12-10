@@ -1,6 +1,7 @@
 # AGENTS.md
 
 ## Progetto
+
 `colline` è una reimplementazione open-source da zero (AGPL-3.0) di giochi classici da tavolo e di carte (Campo Minato, Solitario, FreeCell, Spider, Cuori) per browser desktop e mobile, con estetica desktop anni 2000 e supporto BYOR (Bring Your Own Resource) interamente client-side.
 
 ---
@@ -10,11 +11,13 @@
 Quando l'utente indica nel prompt il percorso locale di un eseguibile di riferimento esterno al repository, l'agente deve attenersi rigorosamente al seguente perimetro:
 
 ### Consentito (osservazione black-box)
+
 - Avviare l'eseguibile di riferimento in locale per osservarne il comportamento esterno: regole di gioco, casi limite, tempi di risposta, animazioni, scorciatoie da tastiera, struttura dei menu e dialoghi.
 - Catturare screenshot **temporanei** nella cartella ignorata `.local/tmp/` (o nella directory temporanea di sistema) esclusivamente per misurare dimensioni in pixel, spaziature, bordi 3D, proporzioni e palette colori RGB.
 - Usare il file indicato dall'utente solo come input manuale di test in memoria per verificare il corretto funzionamento del parser BYOR lato client.
 
 ### Severamente vietato
+
 - **Nessuna analisi del binario/codice:** è vietato eseguire decompilatori, disassemblatori, hex dump, `strings`, `objdump`, lettori di simboli/PDB o qualsiasi ispezione del codice macchina interno dell'eseguibile di riferimento.
 - **Zero asset proprietari nel repo:** non estrarre, convertire, salvare o committare mai bitmap, icone, font, suoni, binari (`.exe`, `.dll`) né screenshot dell'eseguibile di riferimento dentro il repository, nei test o nelle fixture.
 - **Zero percorsi hardcoded:** non scrivere mai il percorso locale passato dall'utente dentro codice sorgente, configurazioni, test o documentazione (`docs/`).
@@ -24,6 +27,7 @@ Quando l'utente indica nel prompt il percorso locale di un eseguibile di riferim
 ---
 
 ## Stack e Architettura
+
 Stack: **Vite + Svelte 5 + TypeScript + HTML5 Canvas 2D + Vitest + Playwright**.
 
 Separare rigidamente il codice in quattro layer con dipendenze unidirezionali (`shell -> renderer -> core`, `shell -> pe`):
@@ -34,15 +38,25 @@ Separare rigidamente il codice in quattro layer con dipendenze unidirezionali (`
 4. `src/shell/` — **Solo UI Svelte 5.** Cornice finestra stile anni 2000, barra menu, dialoghi, barra stato, selettore BYOR e controlli touch mobile.
 
 ### Regole Svelte 5
+
 - Usa **esclusivamente Svelte 5** (runes `$state`, `$derived`, `$props`, `$effect`). Vietata la sintassi Svelte 4 (`export let`, `$:`).
 - Consulta sempre il **Svelte MCP** per verificare pattern, API e sintassi Svelte 5 prima di scrivere o modificare componenti.
 - **Mai mettere stato ad alta frequenza nelle runes:** loop a 60/120 fps, posizioni di drag e particelle vivono solo in `src/renderer/`. Svelte riceve solo snapshot a bassa frequenza (punteggio, secondi, contatori, fine partita).
 
 ### Vincoli tecnici
+
 - **Out-of-the-box giocabile:** ogni gioco deve funzionare subito con il proprio set grafico/audio originale (CC0 o generato proceduralmente su Canvas/WebAudio). Il BYOR è sempre opzionale.
 - **Aritmetica 32-bit deterministica:** nei PRNG e nei calcoli interi usa sempre `Math.imul()`, `| 0` e `>>> 0`.
 - **Rendering pixel-perfect:** usa una risoluzione logica intera in `src/renderer/` e coordinate intere per gli sprite.
 - **Desktop 1:1 + Mobile responsive:** `src/core/` è identico ovunque. Su desktop mantieni il look & feel fedele alla risoluzione logica originale; su mobile adatta il contenitore e gestisci input touch ergonomici (tap, long-press per bandierine, drag con offset verticale sopra il dito) solo in `src/renderer/` e `src/shell/`.
+
+### Vincoli para-tecnici o funzionali
+
+- Controllare (e aggiornare, nel caso) il file docs/SPEC_GLOBAL.md per riferimenti globali oppure non-funzionali e trasversali.
+
+### "Cose da fare"
+
+- Nel dubbio, controlla ciò che c'è in docs/BACKLOG.md come "prossimo passo" da fare/rivedere/implementare
 
 ---
 
