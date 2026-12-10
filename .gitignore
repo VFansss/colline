@@ -6,3 +6,4 @@ test-results/
 *.exe
 *.dll
 *.log
+src/paraglide/

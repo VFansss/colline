@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ScoringMode } from '../../core/solitaire';
+  import { m } from '../../paraglide/messages';
 
   interface Props {
     score: number;
@@ -17,13 +18,14 @@
 
 <div class="status-bar" aria-live="polite">
   {#if scoringMode === 'standard'}
-    <span>Punti: {score}</span>
+    <span>{m.status_score()} {score}</span>
   {:else if scoringMode === 'vegas'}
     <span>
-      Punti: <span class={{ 'status-negative': score < 0 }}>{formattedVegas}</span>
+      {m.status_score()}
+      <span class={{ 'status-negative': score < 0 }}>{formattedVegas}</span>
     </span>
   {/if}
   {#if timed}
-    <span>Tempo: {timeSeconds}</span>
+    <span>{m.status_time()} {timeSeconds}</span>
   {/if}
 </div>

@@ -14,4 +14,4 @@
 
 ## Bugfix
 
-- [ ] Allo scattare di ogni secondi, le picklist selezionate in solitario-opzioni si "resettano". Controllare event loop
+- [x] Allo scattare di ogni secondi, le picklist selezionate in solitario-opzioni si "resettano". Controllare event loop

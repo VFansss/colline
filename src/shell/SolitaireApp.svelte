@@ -6,6 +6,8 @@
     type HudSnapshot,
     type SolitaireOptions,
   } from '../core/solitaire';
+  import { loadCardsDllFromBuffer } from '../pe';
+  import { m } from '../paraglide/messages';
   import {
     DEFAULT_BACK_ID,
     SolitaireRenderer,
@@ -13,13 +15,17 @@
     createDefaultCardAtlas,
     type CardAtlas,
   } from '../renderer/solitaire';
-  import { loadCardsDllFromBuffer } from '../pe';
   import DeckDialog from './components/DeckDialog.svelte';
+  import LanguageApp from './components/LanguageApp.svelte';
   import OptionsDialog from './components/OptionsDialog.svelte';
   import StatusBar from './components/StatusBar.svelte';
+  import Taskbar from './components/Taskbar.svelte';
   import WinDialog from './components/WinDialog.svelte';
+  import { getActiveLocale } from './i18n/locale.svelte';
+  import { drawSolitaireIcon } from './icons';
 
   type ActiveDialog = 'options' | 'deck' | 'win' | null;
+  type FocusedApp = 'solitaire' | 'language';
 
   const engine = new SolitaireEngine(DEFAULT_OPTIONS, Date.now() | 0);
 
@@ -31,12 +37,20 @@
   let isMaximized = $state<boolean>(false);
   let isMinimized = $state<boolean>(false);
   let isClosed = $state<boolean>(false);
+
+  // Separate Taskbar Language App window state
+  let languageOpen = $state<boolean>(false);
+  let languageMinimized = $state<boolean>(false);
+  let focusedApp = $state<FocusedApp>('solitaire');
+
   let isDragOverFile = $state<boolean>(false);
   let byorNotice = $state<{ text: string; isError: boolean } | null>(null);
   let byorDialogError = $state<string | null>(null);
 
   let windowEl: HTMLDivElement | null = null;
   let renderer: SolitaireRenderer | null = null;
+
+  let activeLocale = $derived(getActiveLocale());
 
   let currentOptions = $derived<SolitaireOptions>({
     drawMode: hud.drawMode,
@@ -46,28 +60,6 @@
     outlineDragging: hud.outlineDragging,
     cumulativeScore: hud.cumulativeScore,
   });
-
-  const drawTitleIcon: Attachment<HTMLCanvasElement> = (canvas) => {
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, 16, 16);
-    // Original 16x16 dual-card mini pixel icon
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(1, 2, 9, 12);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(2, 3, 7, 10);
-    ctx.fillStyle = '#FF0000';
-    ctx.fillRect(4, 5, 3, 3);
-
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(6, 4, 9, 11);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(7, 5, 7, 9);
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(10, 8, 2, 3);
-    ctx.fillRect(9, 9, 4, 2);
-  };
 
   const attachWindow: Attachment<HTMLDivElement> = (el) => {
     windowEl = el;
@@ -173,13 +165,60 @@
     activeDialog = null;
     isClosed = true;
     isMinimized = false;
+    if (languageOpen && !languageMinimized) {
+      focusedApp = 'language';
+    }
   }
 
   function handleReopen(): void {
     isClosed = false;
     isMinimized = false;
+    focusedApp = 'solitaire';
     engine.deal((Date.now() | 0) >>> 0);
     hud = engine.getHudSnapshot();
+  }
+
+  function handleSelectSolitaireTask(): void {
+    if (isClosed) {
+      handleReopen();
+      return;
+    }
+    if (isMinimized) {
+      isMinimized = false;
+      focusedApp = 'solitaire';
+      return;
+    }
+    if (focusedApp === 'solitaire') {
+      menuOpen = false;
+      isMinimized = true;
+      if (languageOpen && !languageMinimized) {
+        focusedApp = 'language';
+      }
+    } else {
+      focusedApp = 'solitaire';
+    }
+  }
+
+  function handleSelectLanguageTask(): void {
+    if (!languageOpen) {
+      languageOpen = true;
+      languageMinimized = false;
+      focusedApp = 'language';
+      return;
+    }
+    if (languageMinimized) {
+      languageMinimized = false;
+      focusedApp = 'language';
+      return;
+    }
+    if (focusedApp === 'language') {
+      languageMinimized = true;
+      if (!isClosed && !isMinimized) {
+        focusedApp = 'solitaire';
+      }
+    } else {
+      focusedApp = 'language';
+    }
   }
 
   function handleOptionsConfirm(next: SolitaireOptions): void {
@@ -201,12 +240,9 @@
       currentAtlas = nextAtlas;
       renderer?.setAtlas(nextAtlas);
       byorDialogError = null;
-      showToast(
-        `Mazzo personalizzato caricato (52 carte, ${parsed.backs.size} dorsi).`,
-      );
+      showToast(m.byor_loaded({ backs: String(parsed.backs.size) }));
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : 'File cards.dll non valido.';
+      const msg = err instanceof Error ? err.message : m.byor_invalid();
       byorDialogError = msg;
       showToast(msg, true);
     }
@@ -217,7 +253,7 @@
     currentAtlas = next;
     renderer?.setAtlas(next);
     byorDialogError = null;
-    showToast('Mazzo predefinito ripristinato.');
+    showToast(m.byor_restored());
   }
 
   function handleWindowPointerDown(e: PointerEvent): void {
@@ -229,7 +265,23 @@
   }
 
   function handleKeyDown(e: KeyboardEvent): void {
-    if (isClosed) return;
+    if (e.key === 'Escape') {
+      if (activeDialog) {
+        activeDialog = null;
+        return;
+      }
+      if (menuOpen) {
+        menuOpen = false;
+        return;
+      }
+      if (languageOpen && !languageMinimized && focusedApp === 'language') {
+        languageOpen = false;
+        if (!isClosed && !isMinimized) focusedApp = 'solitaire';
+        return;
+      }
+    }
+
+    if (isClosed || isMinimized) return;
     if (renderer?.interruptCascade()) {
       e.preventDefault();
       return;
@@ -237,14 +289,6 @@
     if (e.key === 'F2') {
       e.preventDefault();
       handleDeal();
-      return;
-    }
-    if (e.key === 'Escape') {
-      if (activeDialog) {
-        activeDialog = null;
-      } else if (menuOpen) {
-        menuOpen = false;
-      }
       return;
     }
     if (activeDialog) return;
@@ -257,8 +301,14 @@
       handleUndo();
       return;
     }
-    if (e.altKey && e.key.toLowerCase() === 'p') {
+    const lower = e.key.toLowerCase();
+    if (
+      e.altKey &&
+      ((activeLocale === 'it' && lower === 'p') ||
+        (activeLocale === 'en' && lower === 'g'))
+    ) {
       e.preventDefault();
+      focusedApp = 'solitaire';
       menuOpen = !menuOpen;
     }
   }
@@ -292,53 +342,47 @@
 <div class={['desktop-viewport', { 'is-maximized': isMaximized }]}>
   {#if isClosed}
     <div class="desktop-closed-card">
-      <p style="margin: 0; font-weight: 700;">Sessione di Solitario terminata.</p>
+      <p style="margin: 0; font-weight: 700;">{m.session_closed()}</p>
       <button type="button" class="win2k-btn" onclick={handleReopen}>
-        Riapri Solitario
+        {m.session_reopen()}
       </button>
     </div>
-  {:else if isMinimized}
-    <div class="taskbar-strip">
-      <button
-        type="button"
-        class="win2k-btn"
-        onclick={() => {
-          isMinimized = false;
-        }}
-      >
-        Solitario
-      </button>
-    </div>
-  {:else}
+  {:else if !isMinimized}
     <div
       {@attach attachWindow}
       class={['win2k-window', { 'is-maximized': isMaximized }]}
       role="application"
-      aria-label="Solitario"
+      aria-label={m.app_title()}
+      onpointerdown={() => {
+        focusedApp = 'solitaire';
+      }}
       ondragover={handleDragOver}
       ondragleave={handleDragLeave}
       ondrop={handleDrop}
     >
-      <header class="title-bar">
+      <header class={['title-bar', { 'is-inactive': focusedApp !== 'solitaire' }]}>
         <div class="title-left">
           <canvas
-            {@attach drawTitleIcon}
+            {@attach drawSolitaireIcon}
             class="title-icon"
             width="16"
             height="16"
             aria-hidden="true"
           ></canvas>
-          <span class="title-text">Solitario</span>
+          <span class="title-text">{m.app_title()}</span>
         </div>
 
         <div class="title-controls">
           <button
             type="button"
             class="win-ctrl-btn"
-            aria-label="Riduci a icona"
+            aria-label={m.win_minimize()}
             onclick={() => {
               menuOpen = false;
               isMinimized = true;
+              if (languageOpen && !languageMinimized) {
+                focusedApp = 'language';
+              }
             }}
           >
             _
@@ -346,7 +390,7 @@
           <button
             type="button"
             class="win-ctrl-btn"
-            aria-label={isMaximized ? 'Ripristina dimensione' : 'Ingrandisci'}
+            aria-label={isMaximized ? m.win_restore() : m.win_maximize()}
             onclick={() => {
               menuOpen = false;
               isMaximized = !isMaximized;
@@ -357,7 +401,7 @@
           <button
             type="button"
             class="win-ctrl-btn"
-            aria-label="Chiudi"
+            aria-label={m.win_close()}
             onclick={handleExit}
           >
             ×
@@ -365,7 +409,7 @@
         </div>
       </header>
 
-      <nav class="menu-bar" aria-label="Menu di gioco">
+      <nav class="menu-bar" aria-label={m.menu_aria()}>
         <button
           type="button"
           class={['menu-root-btn', { 'is-open': menuOpen }]}
@@ -375,7 +419,7 @@
             menuOpen = !menuOpen;
           }}
         >
-          Partita
+          {m.menu_game()}
         </button>
 
         {#if menuOpen}
@@ -386,7 +430,7 @@
               class="menu-item"
               onclick={handleDeal}
             >
-              <span>Distribuisci</span>
+              <span>{m.menu_deal()}</span>
               <span class="menu-shortcut">F2</span>
             </button>
             <div class="menu-separator" role="separator"></div>
@@ -397,7 +441,7 @@
               disabled={!hud.canUndo}
               onclick={handleUndo}
             >
-              <span>Annulla</span>
+              <span>{m.menu_undo()}</span>
               <span class="menu-shortcut">Ctrl+Z</span>
             </button>
             <button
@@ -406,7 +450,7 @@
               class="menu-item"
               onclick={openDeck}
             >
-              <span>Mazzo...</span>
+              <span>{m.menu_deck()}</span>
             </button>
             <button
               type="button"
@@ -414,7 +458,7 @@
               class="menu-item"
               onclick={openOptions}
             >
-              <span>Opzioni...</span>
+              <span>{m.menu_options()}</span>
             </button>
             <div class="menu-separator" role="separator"></div>
             <button
@@ -423,7 +467,7 @@
               class="menu-item"
               onclick={handleExit}
             >
-              <span>Esci</span>
+              <span>{m.menu_exit()}</span>
             </button>
           </div>
         {/if}
@@ -434,9 +478,7 @@
           <canvas {@attach mountCanvas} class="solitaire-canvas"></canvas>
 
           {#if isDragOverFile}
-            <div class="drop-overlay">
-              Rilascia qui cards.dll per applicare le carte
-            </div>
+            <div class="drop-overlay">{m.drop_dll_overlay()}</div>
           {/if}
         </div>
 
@@ -456,6 +498,24 @@
         </div>
       {/if}
     </div>
+  {/if}
+
+  {#if languageOpen && !languageMinimized}
+    <LanguageApp
+      focused={focusedApp === 'language'}
+      onFocus={() => {
+        focusedApp = 'language';
+      }}
+      onMinimize={() => {
+        languageMinimized = true;
+        if (!isClosed && !isMinimized) focusedApp = 'solitaire';
+      }}
+      onClose={() => {
+        languageOpen = false;
+        languageMinimized = false;
+        if (!isClosed && !isMinimized) focusedApp = 'solitaire';
+      }}
+    />
   {/if}
 
   {#if activeDialog === 'options'}
@@ -490,4 +550,16 @@
       }}
     />
   {/if}
+
+  <Taskbar
+    solitaireOpen={!isClosed}
+    solitaireMinimized={isMinimized}
+    solitaireFocused={focusedApp === 'solitaire'}
+    {languageOpen}
+    {languageMinimized}
+    languageFocused={focusedApp === 'language'}
+    {activeLocale}
+    onSelectSolitaire={handleSelectSolitaireTask}
+    onSelectLanguage={handleSelectLanguageTask}
+  />
 </div>

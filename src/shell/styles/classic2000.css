@@ -30,13 +30,13 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
+  padding: 8px 8px 36px;
   background-color: #008080;
   position: relative;
 }
 
 .desktop-viewport.is-maximized {
-  padding: 0;
+  padding: 0 0 28px;
 }
 
 .win2k-window {
@@ -73,6 +73,11 @@ body {
   padding: 0 3px;
   gap: 4px;
   flex-shrink: 0;
+}
+
+.title-bar.is-inactive {
+  background: linear-gradient(90deg, #808080 0%, #c0c0c0 100%);
+  color: #e6e6e6;
 }
 
 .title-left {
@@ -519,7 +524,81 @@ body {
   padding: 2px 4px;
   display: flex;
   align-items: center;
-  z-index: 90;
+  justify-content: space-between;
+  gap: 6px;
+  z-index: 120;
+}
+
+.taskbar-apps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.taskbar-app-btn {
+  min-width: 108px;
+  max-width: 160px;
+  height: 22px;
+  padding: 0 6px;
+  background-color: #d4d0c8;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #404040;
+  border-bottom: 1px solid #404040;
+  box-shadow: inset -1px -1px 0 #808080;
+  font-family: inherit;
+  font-size: 11px;
+  color: #000000;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.taskbar-app-btn.is-active {
+  background-color: #e6e4de;
+  border-top: 1px solid #404040;
+  border-left: 1px solid #404040;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #808080;
+  font-weight: 700;
+  padding-top: 1px;
+  padding-left: 7px;
+}
+
+.taskbar-tray-btn {
+  height: 22px;
+  min-width: 34px;
+  padding: 0 7px;
+  background-color: #d4d0c8;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  color: #000000;
+  cursor: pointer;
+}
+
+.lang-window {
+  position: fixed;
+  width: 268px;
+  max-width: calc(100vw - 16px);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 80;
+}
+
+.lang-hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: #303030;
+  line-height: 1.35;
 }
 
 .desktop-closed-card {
@@ -533,14 +612,14 @@ body {
 
 @media (max-width: 615px) {
   .desktop-viewport {
-    padding: 0;
+    padding: 0 0 28px;
     align-items: stretch;
     justify-content: stretch;
   }
 
-  .win2k-window {
+  .win2k-window:not(.lang-window) {
     width: 100%;
-    height: 100dvh;
+    height: calc(100dvh - 28px);
     box-shadow: none;
     padding: 1px;
   }
