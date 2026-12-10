@@ -53,8 +53,8 @@ Su client di larghezza `W` (`>= 585 px` per layout completo, inferiore con clipp
   - Ogni passo aggiunge `(+2, +1) px` per la carta superiore.
 - **Spessore 3D Scarti (Waste) + ventaglio a 3 carte:**
   - `hidden = waste.length - visibleFanCount` (`visibleFanCount = 1` in `Una carta`; in `Tre carte` parte da `Math.min(3, drawnCount)` e scende di `1` ad ogni carta giocata dal top, restando `>= 1` finché gli scarti non sono vuoti).
-  - `underSteps = hidden > 0 ? Math.floor((hidden - 1) / 10) : 0`, con offset `(+2, +1) px` per passo.
-  - Le carte visibili in ventaglio (`k = 0 .. visibleFanCount - 1`) sono traslate rispetto al top della pila sottostante di `(+14 * k, +1 * k) px` (misurato: passo orizzontale `14 px`, verticale `1 px`).
+  - `underSteps = hidden > 0 ? Math.floor((hidden - 1) / 10) : 0`, disegnando `underSteps` livelli sottostanti a passo `(+2, +1) px`.
+  - Le carte visibili in ventaglio (`k = 0 .. visibleFanCount - 1`) iniziano a `(colX(1) + underSteps * 2, 5 + underSteps)` e traslano di `(+14 * k, +1 * k) px` (misurato: passo orizzontale `14 px`, verticale `1 px`, es. con 24 carte `x = 97, 111, 125`, `y = 7, 8, 9`).
 - **Spessore 3D Basi (Foundations):**
   - `steps = count > 0 ? Math.floor((count - 1) / 4) : 0`, con offset `(+2, +1) px` per passo.
 - **Spaziatura verticale Tableau:**
