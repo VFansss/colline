@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   build-and-test:
-    name: Check, Test, and Standalone Build
+    name: Check, Test, and Web Builds
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +37,9 @@ jobs:
         run: npm run check
       - name: Run unit tests
         run: npm test
-      - name: Build standalone dist
+      - name: Build web-site and web-standalone
         run: npm run build
-      - name: Verify standalone dist contents
-        run: bash .github/scripts/verify-site.sh dist
+      - name: Verify built dist targets
+        run: |
+          bash .github/scripts/verify-site.sh site dist/web-site
+          bash .github/scripts/verify-site.sh standalone dist/web-standalone

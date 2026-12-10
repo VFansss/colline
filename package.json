@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build:web-site": "vite build",
+    "build:web-standalone": "vite build --mode standalone",
+    "build": "npm run build:web-site && npm run build:web-standalone",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json && tsc --noEmit",
     "test": "vitest run"
