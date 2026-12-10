@@ -26,7 +26,7 @@
   import { drawSolitaireIcon } from './icons';
 
   type ActiveDialog = 'options' | 'deck' | 'win' | null;
-  type FocusedApp = 'about' | 'language' | 'solitaire';
+  type FocusedApp = 'language' | 'solitaire';
 
   const engine = new SolitaireEngine(DEFAULT_OPTIONS, Date.now() | 0);
 
@@ -39,9 +39,8 @@
   let isMinimized = $state<boolean>(false);
   let isClosed = $state<boolean>(false);
 
-  // Separate Taskbar About & Language App window states
+  // Separate Taskbar About & Language App states
   let aboutOpen = $state<boolean>(false);
-  let aboutMinimized = $state<boolean>(false);
   let languageOpen = $state<boolean>(false);
   let languageMinimized = $state<boolean>(false);
   let focusedApp = $state<FocusedApp>('solitaire');
@@ -168,9 +167,7 @@
     activeDialog = null;
     isClosed = true;
     isMinimized = false;
-    if (aboutOpen && !aboutMinimized) {
-      focusedApp = 'about';
-    } else if (languageOpen && !languageMinimized) {
+    if (languageOpen && !languageMinimized) {
       focusedApp = 'language';
     }
   }
@@ -186,8 +183,6 @@
   function pickFallbackFocus(exclude?: FocusedApp): void {
     if (exclude !== 'solitaire' && !isClosed && !isMinimized) {
       focusedApp = 'solitaire';
-    } else if (exclude !== 'about' && aboutOpen && !aboutMinimized) {
-      focusedApp = 'about';
     } else if (exclude !== 'language' && languageOpen && !languageMinimized) {
       focusedApp = 'language';
     }
@@ -213,23 +208,8 @@
   }
 
   function handleSelectAboutTask(): void {
-    if (!aboutOpen) {
-      aboutOpen = true;
-      aboutMinimized = false;
-      focusedApp = 'about';
-      return;
-    }
-    if (aboutMinimized) {
-      aboutMinimized = false;
-      focusedApp = 'about';
-      return;
-    }
-    if (focusedApp === 'about') {
-      aboutMinimized = true;
-      pickFallbackFocus('about');
-    } else {
-      focusedApp = 'about';
-    }
+    menuOpen = false;
+    aboutOpen = !aboutOpen;
   }
 
   function handleSelectLanguageTask(): void {
@@ -297,17 +277,16 @@
 
   function handleKeyDown(e: KeyboardEvent): void {
     if (e.key === 'Escape') {
+      if (aboutOpen) {
+        aboutOpen = false;
+        return;
+      }
       if (activeDialog) {
         activeDialog = null;
         return;
       }
       if (menuOpen) {
         menuOpen = false;
-        return;
-      }
-      if (aboutOpen && !aboutMinimized && focusedApp === 'about') {
-        aboutOpen = false;
-        pickFallbackFocus('about');
         return;
       }
       if (languageOpen && !languageMinimized && focusedApp === 'language') {
@@ -317,7 +296,7 @@
       }
     }
 
-    if (isClosed || isMinimized) return;
+    if (aboutOpen || isClosed || isMinimized) return;
     if (renderer?.interruptCascade()) {
       e.preventDefault();
       return;
@@ -534,20 +513,10 @@
     </div>
   {/if}
 
-  {#if aboutOpen && !aboutMinimized}
+  {#if aboutOpen}
     <AboutApp
-      focused={focusedApp === 'about'}
-      onFocus={() => {
-        focusedApp = 'about';
-      }}
-      onMinimize={() => {
-        aboutMinimized = true;
-        pickFallbackFocus('about');
-      }}
       onClose={() => {
         aboutOpen = false;
-        aboutMinimized = false;
-        pickFallbackFocus('about');
       }}
     />
   {/if}
@@ -605,8 +574,6 @@
 
   <Taskbar
     {aboutOpen}
-    {aboutMinimized}
-    aboutFocused={focusedApp === 'about'}
     {languageOpen}
     {languageMinimized}
     languageFocused={focusedApp === 'language'}

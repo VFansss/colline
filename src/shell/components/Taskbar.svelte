@@ -5,8 +5,6 @@
 
   interface Props {
     aboutOpen: boolean;
-    aboutMinimized: boolean;
-    aboutFocused: boolean;
     languageOpen: boolean;
     languageMinimized: boolean;
     languageFocused: boolean;
@@ -21,8 +19,6 @@
 
   let {
     aboutOpen,
-    aboutMinimized,
-    aboutFocused,
     languageOpen,
     languageMinimized,
     languageFocused,
@@ -40,10 +36,7 @@
   <div class="taskbar-apps">
     <button
       type="button"
-      class={[
-        'taskbar-app-btn',
-        { 'is-active': aboutOpen && !aboutMinimized && aboutFocused },
-      ]}
+      class={['taskbar-app-btn', { 'is-active': aboutOpen }]}
       onclick={onSelectAbout}
     >
       <canvas
