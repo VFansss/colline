@@ -1,6 +1,6 @@
 <script lang="ts">
   import './shell/styles/classic2000.css';
-  import SolitaireApp from './shell/SolitaireApp.svelte';
+  import DesktopShell from './shell/DesktopShell.svelte';
 </script>
 
-<SolitaireApp />
+<DesktopShell />

@@ -16,6 +16,15 @@ export interface TableauCard {
 export type DrawMode = 1 | 3;
 export type ScoringMode = 'standard' | 'vegas' | 'none';
 
+export const SOLITAIRE_BACK_IDS = [
+  54, 55, 60, 61, 58, 59,
+  56, 57, 62, 63, 64, 65,
+] as const;
+
+export type SolitaireBackId = (typeof SOLITAIRE_BACK_IDS)[number];
+
+export const DEFAULT_SOLITAIRE_BACK_ID: SolitaireBackId = 60;
+
 export interface SolitaireOptions {
   drawMode: DrawMode;
   scoringMode: ScoringMode;

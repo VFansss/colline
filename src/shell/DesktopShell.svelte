@@ -1,0 +1,157 @@
+<script lang="ts">
+  import {
+    LANGUAGE_WINDOW_ID,
+    closeAboutOverlay,
+    closeWindow,
+    createDesktopState,
+    extractWindowPrefs,
+    focusWindow,
+    getWindowZIndex,
+    minimizeWindow,
+    selectTaskbarWindow,
+    toggleAboutOverlay,
+    toggleMaximizeWindow,
+    type DesktopState,
+  } from '../core/desktop';
+  import AboutApp from './components/AboutApp.svelte';
+  import LanguageApp from './components/LanguageApp.svelte';
+  import Taskbar, { type TaskbarGameItem } from './components/Taskbar.svelte';
+  import { GAME_IDS, GAME_REGISTRY, type GameId } from './desktop/registry';
+  import SolitaireWindow from './games/SolitaireWindow.svelte';
+  import { getActiveLocale } from './i18n/locale.svelte';
+  import { loadGlobalUiSettings, updateGlobalUiSettings } from './storage';
+
+  const initialGlobal = loadGlobalUiSettings();
+
+  let desktop = $state<DesktopState>(
+    createDesktopState(GAME_IDS, initialGlobal),
+  );
+
+  let activeLocale = $derived(getActiveLocale());
+  let solitaireWin = $derived(desktop.windows.solitaire);
+  let langWin = $derived(desktop.windows[LANGUAGE_WINDOW_ID]);
+
+  let taskbarGames = $derived<TaskbarGameItem[]>(
+    GAME_REGISTRY.map((def) => {
+      const win = desktop.windows[def.id];
+      return {
+        id: def.id,
+        title: def.getTitle(),
+        icon: def.icon,
+        open: win?.open ?? false,
+        minimized: win?.minimized ?? false,
+        focused: desktop.focusedId === def.id,
+      };
+    }),
+  );
+
+  function persistDesktopPrefs(next: DesktopState): void {
+    const activeGame =
+      next.focusedId &&
+      (GAME_IDS as readonly string[]).includes(next.focusedId)
+        ? next.focusedId
+        : undefined;
+    updateGlobalUiSettings({
+      ...(activeGame ? { activeGame } : {}),
+      windowPrefs: extractWindowPrefs(next),
+    });
+  }
+
+  function handleSelectGameTask(id: GameId): void {
+    desktop = selectTaskbarWindow(desktop, id);
+    persistDesktopPrefs(desktop);
+  }
+
+  function handleSelectLanguageTask(): void {
+    desktop = selectTaskbarWindow(desktop, LANGUAGE_WINDOW_ID);
+  }
+
+  function handleSelectAboutTask(): void {
+    desktop = toggleAboutOverlay(desktop);
+  }
+
+  function handleGlobalKeyDown(e: KeyboardEvent): void {
+    if (e.key !== 'Escape') {
+      return;
+    }
+    if (desktop.aboutOpen) {
+      desktop = closeAboutOverlay(desktop);
+      return;
+    }
+    const curLang = desktop.windows[LANGUAGE_WINDOW_ID];
+    if (
+      curLang &&
+      curLang.open &&
+      !curLang.minimized &&
+      desktop.focusedId === LANGUAGE_WINDOW_ID
+    ) {
+      desktop = closeWindow(desktop, LANGUAGE_WINDOW_ID);
+    }
+  }
+</script>
+
+<svelte:window onkeydown={handleGlobalKeyDown} />
+
+<div class="desktop-viewport">
+  <div class="desktop-stage">
+    {#if solitaireWin?.open}
+      <SolitaireWindow
+        focused={desktop.focusedId === 'solitaire'}
+        minimized={solitaireWin.minimized}
+        maximized={solitaireWin.maximized}
+        zIndex={getWindowZIndex(desktop, 'solitaire')}
+        aboutOpen={desktop.aboutOpen}
+        onFocus={() => {
+          desktop = focusWindow(desktop, 'solitaire');
+          persistDesktopPrefs(desktop);
+        }}
+        onMinimize={() => {
+          desktop = minimizeWindow(desktop, 'solitaire');
+        }}
+        onToggleMaximize={() => {
+          desktop = toggleMaximizeWindow(desktop, 'solitaire');
+          persistDesktopPrefs(desktop);
+        }}
+        onClose={() => {
+          desktop = closeWindow(desktop, 'solitaire');
+        }}
+      />
+    {/if}
+
+    {#if langWin?.open && !langWin.minimized}
+      <LanguageApp
+        focused={desktop.focusedId === LANGUAGE_WINDOW_ID}
+        zIndex={getWindowZIndex(desktop, LANGUAGE_WINDOW_ID)}
+        onFocus={() => {
+          desktop = focusWindow(desktop, LANGUAGE_WINDOW_ID);
+        }}
+        onMinimize={() => {
+          desktop = minimizeWindow(desktop, LANGUAGE_WINDOW_ID);
+        }}
+        onClose={() => {
+          desktop = closeWindow(desktop, LANGUAGE_WINDOW_ID);
+        }}
+      />
+    {/if}
+  </div>
+
+  {#if desktop.aboutOpen}
+    <AboutApp
+      onClose={() => {
+        desktop = closeAboutOverlay(desktop);
+      }}
+    />
+  {/if}
+
+  <Taskbar
+    aboutOpen={desktop.aboutOpen}
+    languageOpen={langWin?.open ?? false}
+    languageMinimized={langWin?.minimized ?? false}
+    languageFocused={desktop.focusedId === LANGUAGE_WINDOW_ID}
+    games={taskbarGames}
+    {activeLocale}
+    onSelectAbout={handleSelectAboutTask}
+    onSelectLanguage={handleSelectLanguageTask}
+    onSelectGame={handleSelectGameTask}
+  />
+</div>

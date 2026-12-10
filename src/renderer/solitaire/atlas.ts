@@ -1,15 +1,18 @@
+import {
+  DEFAULT_SOLITAIRE_BACK_ID,
+  SOLITAIRE_BACK_IDS,
+  type SolitaireBackId,
+} from '../../core/solitaire';
+
 export const CARD_W = 71;
 export const CARD_H = 96;
 
 /** Exact 2x6 card-back ID sequence observed in the Deck dialog. */
-export const BACK_ORDER = [
-  54, 55, 60, 61, 58, 59,
-  56, 57, 62, 63, 64, 65,
-] as const;
+export const BACK_ORDER = SOLITAIRE_BACK_IDS;
 
-export type BackId = (typeof BACK_ORDER)[number];
+export type BackId = SolitaireBackId;
 
-export const DEFAULT_BACK_ID: BackId = 60;
+export const DEFAULT_BACK_ID: BackId = DEFAULT_SOLITAIRE_BACK_ID;
 
 export interface CardAtlas {
   readonly faces: ReadonlyMap<number, HTMLCanvasElement>;

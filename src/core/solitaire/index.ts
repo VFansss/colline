@@ -6,9 +6,14 @@ export type {
   PileLocation,
   Rank,
   ScoringMode,
+  SolitaireBackId,
   SolitaireOptions,
   Suit,
   TableauCard,
+} from './types';
+export {
+  DEFAULT_SOLITAIRE_BACK_ID,
+  SOLITAIRE_BACK_IDS,
 } from './types';
 export {
   cardFromId,

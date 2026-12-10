@@ -9,18 +9,21 @@
 
   interface Props {
     focused: boolean;
+    zIndex: number;
     onFocus: () => void;
     onMinimize: () => void;
     onClose: () => void;
   }
 
-  let { focused, onFocus, onMinimize, onClose }: Props = $props();
+  let { focused, zIndex, onFocus, onMinimize, onClose }: Props = $props();
 
   let locale = $derived(getActiveLocale());
 </script>
 
 <div
-  class={['win2k-window', 'lang-window', { 'is-top': focused }]}
+  class={['win2k-window', 'lang-window']}
+  data-window-id="language"
+  style:z-index={zIndex}
   role="dialog"
   aria-labelledby="lang-app-title"
   tabindex="-1"

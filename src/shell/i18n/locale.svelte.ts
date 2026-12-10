@@ -4,21 +4,23 @@ import {
   extractLocaleFromNavigator,
   localStorageKey,
   overwriteGetLocale,
-  setLocale,
   toLocale,
   type Locale,
 } from '../../paraglide/runtime';
+import {
+  loadGlobalUiSettings,
+  migrateLegacyLocaleStorage,
+  updateGlobalUiSettings,
+} from '../storage';
+
+migrateLegacyLocaleStorage(localStorageKey);
 
 function detectInitialLocale(): Locale {
+  const stored = toLocale(loadGlobalUiSettings().locale);
+  if (stored) {
+    return stored;
+  }
   if (typeof window !== 'undefined') {
-    try {
-      const stored = toLocale(localStorage.getItem(localStorageKey));
-      if (stored) {
-        return stored;
-      }
-    } catch {
-      // Storage access may be restricted under sandboxed/file origins
-    }
     const nav = extractLocaleFromNavigator();
     if (nav) {
       return nav;
@@ -47,20 +49,17 @@ export function getActiveLocale(): Locale {
 
 export function changeLocale(next: Locale): void {
   activeLocale = next;
-  try {
-    setLocale(next, { reload: false });
-  } catch {
-    // Ignore storage errors if origin forbids persistence
-  }
+  updateGlobalUiSettings({ locale: next });
   syncDocumentMetadata();
 }
 
 export function resetToBrowserLocale(): void {
+  updateGlobalUiSettings({ locale: null });
   if (typeof window !== 'undefined') {
     try {
-      localStorage.removeItem(localStorageKey);
+      window.localStorage.removeItem(localStorageKey);
     } catch {
-      // Ignore storage errors
+      // Ignore storage errors under restricted origins
     }
   }
   const detected = extractLocaleFromNavigator() ?? baseLocale;
