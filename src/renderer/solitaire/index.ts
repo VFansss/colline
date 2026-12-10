@@ -9,6 +9,7 @@ export {
   strokeCardRoundedBorder,
 } from './atlas';
 export type { BackId, CardAtlas } from './atlas';
+export { createByorCardAtlas } from './byorAtlas';
 export { createDefaultCardAtlas } from './defaultDeck';
 export {
   LAYOUT_CARD_H,

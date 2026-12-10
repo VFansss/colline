@@ -9,9 +9,11 @@
   import {
     DEFAULT_BACK_ID,
     SolitaireRenderer,
+    createByorCardAtlas,
     createDefaultCardAtlas,
     type CardAtlas,
   } from '../renderer/solitaire';
+  import { loadCardsDllFromBuffer } from '../pe';
   import DeckDialog from './components/DeckDialog.svelte';
   import OptionsDialog from './components/OptionsDialog.svelte';
   import StatusBar from './components/StatusBar.svelte';
@@ -191,10 +193,23 @@
     activeDialog = null;
   }
 
-  async function handleLoadDllFile(_file: File): Promise<void> {
-    const msg = 'Supporto BYOR cards.dll disponibile dal passo successivo.';
-    byorDialogError = msg;
-    showToast(msg, true);
+  async function handleLoadDllFile(file: File): Promise<void> {
+    try {
+      const buffer = await file.arrayBuffer();
+      const parsed = loadCardsDllFromBuffer(buffer);
+      const nextAtlas = createByorCardAtlas(parsed, createDefaultCardAtlas());
+      currentAtlas = nextAtlas;
+      renderer?.setAtlas(nextAtlas);
+      byorDialogError = null;
+      showToast(
+        `Mazzo personalizzato caricato (52 carte, ${parsed.backs.size} dorsi).`,
+      );
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : 'File cards.dll non valido.';
+      byorDialogError = msg;
+      showToast(msg, true);
+    }
   }
 
   function handleResetDefaultAtlas(): void {
