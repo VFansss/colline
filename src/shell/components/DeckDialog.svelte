@@ -32,6 +32,11 @@
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, node.width, node.height);
       ctx.drawImage(sprite, 0, 0, node.width, node.height);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, node.width, 1);
+      ctx.fillRect(0, node.height - 1, node.width, 1);
+      ctx.fillRect(0, 0, 1, node.height);
+      ctx.fillRect(node.width - 1, 0, 1, node.height);
     };
   }
 

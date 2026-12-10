@@ -562,6 +562,10 @@ body {
     font-size: 12px;
   }
 
+  .solitaire-canvas {
+    image-rendering: auto;
+  }
+
   .deck-grid {
     grid-template-columns: repeat(4, 39px);
   }
