@@ -263,19 +263,19 @@ const MINE_BITMAP: readonly string[] = [
 ];
 
 const FLOWER_BITMAP: readonly string[] = [
-  '....BBBB.....',
-  '...BBBBBB....',
-  '.BBBBAAABBBB.',
-  'BBBBAAAAABBBB',
-  'BBBBAAAAABBBB',
-  '.BBBBAAABBBB.',
-  '...BBBBBB....',
-  '....BBBB.....',
-  '......H......',
-  '..HH..H..HH..',
-  '...HHHHHHH...',
-  '......H......',
-  '......H......',
+  '.............',
+  '....BBBBB....',
+  '...BAABAAB...',
+  '..BBAABAABB..',
+  '.BAABABABAAB.',
+  '.BAAABHBAAAB.',
+  '.BBBBHHHBBBB.',
+  '.BAAABHBAAAB.',
+  '.BAABABABAAB.',
+  '..BBAABAABB..',
+  '...BAABAAB...',
+  '....BBBBB....',
+  '.............',
 ];
 
 const WRONG_CROSS_BITMAP: readonly string[] = [

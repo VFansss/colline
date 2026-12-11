@@ -126,42 +126,23 @@ const MINES_MONO: MinesweeperPalette = {
 };
 
 const FLOWERS_COLOR: MinesweeperPalette = {
-  surface: '#D4D0C8',
-  bevelLight: '#FFFFFF',
-  bevelDark: '#708070',
-  borderDark: '#000000',
-  gridLine: '#889888',
-  revealedBg: '#E4ECD8',
-  hiddenCheckerA: '#B8D4A8',
-  hiddenCheckerB: '#B8D4A8',
-  markTileBg: '#B8D4A8',
-  ledBg: '#102010',
-  ledOn: '#FF5080',
-  ledOffA: '#385038',
-  ledOffB: '#102010',
-  smileyFace: '#FFE040',
-  smileyOutline: '#000000',
-  smileyBtnBg: '#D4D0C8',
-  flagCloth: '#FF4080',
-  flagPole: '#1E5828',
-  questionMark: '#1E4020',
-  hazardBody: '#E83078',
-  hazardAccent: '#FFE000',
-  hazardHighlight: '#288838',
-  hazardExplodedBg: '#FF5068',
-  hazardExplodedBody: '#FFE8F0',
-  hazardExplodedAccent: '#FFE000',
-  wrongCross: '#C00000',
-  numbers: [
-    '#1050D0',
-    '#187828',
-    '#D02020',
-    '#202080',
-    '#802030',
-    '#008070',
-    '#202020',
-    '#606860',
-  ],
+  ...MINES_COLOR,
+  hazardBody: '#800000',
+  hazardAccent: '#FFFF00',
+  hazardHighlight: '#000080',
+  hazardExplodedBg: '#FF0000',
+  hazardExplodedBody: '#800000',
+  hazardExplodedAccent: '#FFFF00',
+};
+
+const FLOWERS_MONO: MinesweeperPalette = {
+  ...MINES_MONO,
+  hazardBody: '#000000',
+  hazardAccent: '#FFFFFF',
+  hazardHighlight: '#FFFFFF',
+  hazardExplodedBg: '#000000',
+  hazardExplodedBody: '#FFFFFF',
+  hazardExplodedAccent: '#000000',
 };
 
 export const MINESWEEPER_THEMES: Readonly<
@@ -177,7 +158,7 @@ export const MINESWEEPER_THEMES: Readonly<
     id: 'flowers',
     hazardKind: 'flower',
     color: FLOWERS_COLOR,
-    mono: MINES_MONO,
+    mono: FLOWERS_MONO,
   },
 };
 
