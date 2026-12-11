@@ -15,3 +15,8 @@ export {
   toggleAboutOverlay,
   toggleMaximizeWindow,
 } from './windowManager';
+export {
+  formatTrayDate,
+  formatTrayTime,
+  msUntilNextMinute,
+} from './clock';

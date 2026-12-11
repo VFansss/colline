@@ -4,6 +4,7 @@
   import type { Locale } from '../../paraglide/runtime';
   import type { GameId } from '../desktop/registry';
   import { drawCollineStartIcon, drawGlobeIcon } from '../icons';
+  import TrayClock from './TrayClock.svelte';
 
   export interface TaskbarGameItem {
     readonly id: GameId;
@@ -111,13 +112,16 @@
     {/if}
   </div>
 
-  <button
-    type="button"
-    class="taskbar-tray-btn"
-    aria-label={m.lang_app_title()}
-    title={m.lang_app_title()}
-    onclick={onSelectLanguage}
-  >
-    {activeLocale.toUpperCase()}
-  </button>
+  <div class="taskbar-tray">
+    <button
+      type="button"
+      class="taskbar-tray-btn"
+      aria-label={m.lang_app_title()}
+      title={m.lang_app_title()}
+      onclick={onSelectLanguage}
+    >
+      {activeLocale.toUpperCase()}
+    </button>
+    <TrayClock {activeLocale} />
+  </div>
 </footer>
