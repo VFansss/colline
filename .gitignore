@@ -8,3 +8,4 @@ test-results/
 *.log
 src/paraglide/
 .impeccable/hook.cache.json
+project.inlang/cache/

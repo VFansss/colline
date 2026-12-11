@@ -6,12 +6,12 @@
   - Utilizzare il LS come memoria per le impostazioni
     - Usare una dir globale per i settings dell'interfaccia/applicazione
     - Usare sottodir, una per gioco, per i settings del gioco stesso
-- [ ] Implementa "Campo minato"
-  - [ ] Implementa "Prato fiorito" come nuovo titolo.
+- [x] Implementa "Campo minato"
+  - [x] Implementa "Prato fiorito" come nuovo titolo.
     - Condividi le risorse, non duplicare fisicamente asset o altro
-- [ ] Implementare "Freecell"
-- [ ] Implementare "Hearts"
-- [ ] Implementare "Spider"
+- [x] Implementare "Freecell"
+- [x] Implementare "Hearts"
+- [x] Implementare "Spider"
 
 ## Bugfix
 
