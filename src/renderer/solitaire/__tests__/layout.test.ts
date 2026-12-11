@@ -6,6 +6,7 @@ import {
   computeTableLayout,
   findBestDropTarget,
   hitTestTable,
+  resolveWasteRenderLayout,
 } from '../layout';
 
 describe('solitaire table layout', () => {
@@ -103,5 +104,145 @@ describe('solitaire table layout', () => {
       (f, t) => engine.canMoveCards(f, t),
     );
     expect(match?.target).toEqual({ zone: 'tableau', index: 1 });
+  });
+
+  it('reveals the underlying waste card and matching under-stack during active waste drag', () => {
+    const engine = new SolitaireEngine({ drawMode: 1 }, 1);
+    const raw = engine as unknown as {
+      waste: ReturnType<typeof makeCard>[];
+      wasteVisibleCount: number;
+    };
+
+    const makeSeq = (count: number) =>
+      Array.from({ length: count }, (_, i) => makeCard(0, ((i % 13) + 1) as 1));
+
+    // Non-dragging returns layout.waste untouched
+    raw.waste = makeSeq(2);
+    raw.wasteVisibleCount = 1;
+    let layout = computeTableLayout(585, 367, engine.getState());
+    expect(resolveWasteRenderLayout(layout.waste, raw.waste, false)).toBe(
+      layout.waste,
+    );
+
+    // Draw 1 with 1 card dragging -> empty waste render
+    raw.waste = makeSeq(1);
+    raw.wasteVisibleCount = 1;
+    layout = computeTableLayout(585, 367, engine.getState());
+    let view = resolveWasteRenderLayout(layout.waste, raw.waste, true);
+    expect(view.visibleCards).toHaveLength(0);
+    expect(view.underStackRects).toHaveLength(0);
+
+    // Draw 1 with 2 cards [c0, c1] dragging -> c0 at baseRect, no under-steps
+    raw.waste = makeSeq(2);
+    raw.wasteVisibleCount = 1;
+    layout = computeTableLayout(585, 367, engine.getState());
+    view = resolveWasteRenderLayout(layout.waste, raw.waste, true);
+    expect(view.underStackRects).toHaveLength(0);
+    expect(view.visibleCards).toHaveLength(1);
+    expect(view.visibleCards[0]!.card).toEqual(raw.waste[0]);
+    expect(view.visibleCards[0]!.rect).toEqual(layout.waste.baseRect);
+
+    // Draw 1 with 12 cards -> remainingHidden = 10 -> 0 under-steps, c10 at baseRect
+    raw.waste = makeSeq(12);
+    raw.wasteVisibleCount = 1;
+    layout = computeTableLayout(585, 367, engine.getState());
+    view = resolveWasteRenderLayout(layout.waste, raw.waste, true);
+    expect(view.underStackRects).toHaveLength(0);
+    expect(view.visibleCards).toHaveLength(1);
+    expect(view.visibleCards[0]!.card).toEqual(raw.waste[10]);
+    expect(view.visibleCards[0]!.rect).toEqual(layout.waste.baseRect);
+
+    // Draw 1 with 13 cards -> remainingHidden = 11 -> 1 under-step, c11 at (baseX+2, baseY+1), matching post-drop layout
+    raw.waste = makeSeq(13);
+    raw.wasteVisibleCount = 1;
+    layout = computeTableLayout(585, 367, engine.getState());
+    view = resolveWasteRenderLayout(layout.waste, raw.waste, true);
+    raw.waste = raw.waste.slice(0, -1);
+    const postDropLayout = computeTableLayout(585, 367, engine.getState());
+    expect(view).toEqual(postDropLayout.waste);
+
+    // Draw 3 with 6 cards (visCount=3) dragging top -> keeps c3, c4 fanned at original coords
+    const engine3 = new SolitaireEngine({ drawMode: 3 }, 1);
+    const raw3 = engine3 as unknown as {
+      waste: ReturnType<typeof makeCard>[];
+      wasteVisibleCount: number;
+    };
+    raw3.waste = [
+      makeCard(0, 1),
+      makeCard(0, 2),
+      makeCard(0, 3),
+      makeCard(1, 1),
+      makeCard(1, 2),
+      makeCard(1, 3),
+    ];
+    raw3.wasteVisibleCount = 3;
+    layout = computeTableLayout(585, 367, engine3.getState());
+    view = resolveWasteRenderLayout(layout.waste, raw3.waste, true);
+    expect(view.visibleCards.map((vc) => vc.card.id)).toEqual([
+      raw3.waste[3]!.id,
+      raw3.waste[4]!.id,
+    ]);
+    expect(view.visibleCards.map((vc) => vc.rect)).toEqual([
+      layout.waste.visibleCards[0]!.rect,
+      layout.waste.visibleCards[1]!.rect,
+    ]);
+    expect(view.visibleCards[1]!.isTop).toBe(true);
+
+    // Draw 3 after top 2 played (visCount=1, top is c3) dragging c3 -> reveals c2 at baseRect
+    raw3.waste = raw3.waste.slice(0, 4);
+    raw3.wasteVisibleCount = 1;
+    layout = computeTableLayout(585, 367, engine3.getState());
+    view = resolveWasteRenderLayout(layout.waste, raw3.waste, true);
+    expect(view.visibleCards).toHaveLength(1);
+    expect(view.visibleCards[0]!.card.id).toBe(raw3.waste[2]!.id);
+    expect(view.visibleCards[0]!.rect).toEqual(layout.waste.baseRect);
+  });
+
+  it('hit-tests partial intermediate tableau cards and non-empty foundations', () => {
+    const engine = new SolitaireEngine({ drawMode: 1 }, 1);
+    const raw = engine as unknown as {
+      foundations: [
+        ReturnType<typeof makeCard>[],
+        ReturnType<typeof makeCard>[],
+        ReturnType<typeof makeCard>[],
+        ReturnType<typeof makeCard>[],
+      ];
+      tableau: Array<Array<{ card: ReturnType<typeof makeCard>; faceUp: boolean }>>;
+    };
+    raw.foundations = [[makeCard(0, 1), makeCard(0, 2)], [], [], []];
+    raw.tableau = [
+      [
+        { card: makeCard(3, 9), faceUp: true },
+        { card: makeCard(2, 8), faceUp: true },
+        { card: makeCard(0, 7), faceUp: true },
+        { card: makeCard(1, 6), faceUp: true },
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+    ];
+
+    const st = engine.getState();
+    const layout = computeTableLayout(585, 367, st);
+    const card7Rect = layout.tableau[0].cards[2]!.rect;
+    const hitTab = hitTestTable(layout, st, card7Rect.x + 10, card7Rect.y + 5);
+    expect(hitTab).toMatchObject({
+      zone: 'tableau',
+      index: 0,
+      cardIndex: 2,
+      faceUp: true,
+      isTop: false,
+    });
+
+    const fRect = layout.foundations[0].topRect;
+    const hitFoundation = hitTestTable(layout, st, fRect.x + 10, fRect.y + 10);
+    expect(hitFoundation).toMatchObject({
+      zone: 'foundation',
+      index: 0,
+      card: makeCard(0, 2),
+    });
   });
 });

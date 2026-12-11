@@ -24,11 +24,13 @@ export {
   computeColX,
   computeGap,
   computeTableLayout,
+  computeWasteLayout,
   findBestDropTarget,
   foundationStackSteps,
   hitTestTable,
   overlapArea,
   pointInRect,
+  resolveWasteRenderLayout,
   stockStackSteps,
 } from './layout';
 export type {

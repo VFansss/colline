@@ -309,4 +309,291 @@ describe('SolitaireEngine', () => {
     expect(wonState.score).toBe(20010);
     expect(engine.tickSecond()).toBe(false); // timer stops on win
   });
+
+  it('preserves exact stock recycle order in Draw-1 and Draw-3 even after playing cards mid-pass', () => {
+    // Draw-1 full 24-card pass + recycle
+    const e1 = new SolitaireEngine({ drawMode: 1, scoringMode: 'standard' }, 12345);
+    const draw1Pass1: number[] = [];
+    for (let i = 0; i < 24; i++) {
+      expect(e1.clickStock()).toBe(true);
+      const w = e1.getState().waste;
+      draw1Pass1.push(w[w.length - 1]!.id);
+    }
+    expect(e1.clickStock()).toBe(true); // recycle
+    const draw1Pass2: number[] = [];
+    for (let i = 0; i < 24; i++) {
+      expect(e1.clickStock()).toBe(true);
+      const w = e1.getState().waste;
+      draw1Pass2.push(w[w.length - 1]!.id);
+    }
+    expect(draw1Pass2).toEqual(draw1Pass1);
+
+    // Draw-1 mid-pass card removal preserves relative order of the remaining cards
+    const e1Partial = new SolitaireEngine({ drawMode: 1, scoringMode: 'standard' }, 1);
+    setInternalBoard(e1Partial, {
+      // stock.pop() draws from the end: draw order is 2C, 3C, AC, 4C, 5C, 6C
+      stock: [
+        makeCard(0, 6),
+        makeCard(0, 5),
+        makeCard(0, 4),
+        makeCard(0, 1),
+        makeCard(0, 3),
+        makeCard(0, 2),
+      ],
+      waste: [],
+      wasteVisibleCount: 0,
+      foundations: [[], [], [], []],
+      tableau: [[], [], [], [], [], [], []],
+    });
+    for (let i = 0; i < 3; i++) {
+      expect(e1Partial.clickStock()).toBe(true);
+    }
+    expect(e1Partial.autoMoveToFoundation({ zone: 'waste' })).toBe(true); // plays Ace of Clubs
+    for (let i = 0; i < 3; i++) {
+      expect(e1Partial.clickStock()).toBe(true);
+    }
+    expect(e1Partial.clickStock()).toBe(true); // recycle remaining 5 cards
+    const draw1Remaining: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      expect(e1Partial.clickStock()).toBe(true);
+      const w = e1Partial.getState().waste;
+      draw1Remaining.push(w[w.length - 1]!.id);
+    }
+    expect(draw1Remaining).toEqual([
+      makeCard(0, 2).id,
+      makeCard(0, 3).id,
+      makeCard(0, 4).id,
+      makeCard(0, 5).id,
+      makeCard(0, 6).id,
+    ]);
+
+    // Draw-3 full 24-card pass + recycle
+    const e3 = new SolitaireEngine({ drawMode: 3, scoringMode: 'standard' }, 12345);
+    const draw3Pass1: number[][] = [];
+    for (let i = 0; i < 8; i++) {
+      expect(e3.clickStock()).toBe(true);
+      const w = e3.getState().waste;
+      draw3Pass1.push(w.slice(-3).map((c) => c.id));
+    }
+    expect(e3.clickStock()).toBe(true); // recycle
+    const draw3Pass2: number[][] = [];
+    for (let i = 0; i < 8; i++) {
+      expect(e3.clickStock()).toBe(true);
+      const w = e3.getState().waste;
+      draw3Pass2.push(w.slice(-3).map((c) => c.id));
+    }
+    expect(draw3Pass2).toEqual(draw3Pass1);
+
+    // Draw-3 mid-pass card removal preserves exact physical flip order
+    const e3Partial = new SolitaireEngine({ drawMode: 3, scoringMode: 'standard' }, 1);
+    setInternalBoard(e3Partial, {
+      // 1st triplet draws 2C, 3C, AC (top=AC); 2nd triplet draws 4C, 5C, 6C; 3rd draws 7C
+      stock: [
+        makeCard(0, 7),
+        makeCard(0, 6),
+        makeCard(0, 5),
+        makeCard(0, 4),
+        makeCard(0, 1),
+        makeCard(0, 3),
+        makeCard(0, 2),
+      ],
+      waste: [],
+      wasteVisibleCount: 0,
+      foundations: [[], [], [], []],
+      tableau: [[], [], [], [], [], [], []],
+    });
+    expect(e3Partial.clickStock()).toBe(true);
+    expect(e3Partial.autoMoveToFoundation({ zone: 'waste' })).toBe(true); // removes AC
+    expect(e3Partial.clickStock()).toBe(true);
+    expect(e3Partial.clickStock()).toBe(true);
+    expect(e3Partial.clickStock()).toBe(true); // recycle remaining 6 cards
+    expect(e3Partial.clickStock()).toBe(true);
+    expect(e3Partial.getState().waste.map((c) => c.id)).toEqual([
+      makeCard(0, 2).id,
+      makeCard(0, 3).id,
+      makeCard(0, 4).id,
+    ]);
+    expect(e3Partial.clickStock()).toBe(true);
+    expect(e3Partial.getState().waste.slice(-3).map((c) => c.id)).toEqual([
+      makeCard(0, 5).id,
+      makeCard(0, 6).id,
+      makeCard(0, 7).id,
+    ]);
+  });
+
+  it('allows dragging partial face-up sub-sequences within the tableau', () => {
+    const engine = new SolitaireEngine({ drawMode: 1 }, 1);
+    setInternalBoard(engine, {
+      stock: [],
+      waste: [],
+      wasteVisibleCount: 0,
+      foundations: [[], [], [], []],
+      tableau: [
+        [
+          { card: makeCard(3, 9), faceUp: true }, // 9S
+          { card: makeCard(2, 8), faceUp: true }, // 8H
+          { card: makeCard(0, 7), faceUp: true }, // 7C
+          { card: makeCard(1, 6), faceUp: true }, // 6D
+        ],
+        [{ card: makeCard(1, 8), faceUp: true }], // 8D (valid red target for 7C)
+        [{ card: makeCard(3, 8), faceUp: true }], // 8S (invalid same-color target)
+        [],
+        [],
+        [],
+        [],
+      ],
+    });
+
+    expect(
+      engine.canMoveCards(
+        { zone: 'tableau', index: 0 },
+        { zone: 'tableau', index: 2 },
+        2,
+      ),
+    ).toBe(false);
+    expect(
+      engine.canMoveCards(
+        { zone: 'tableau', index: 0 },
+        { zone: 'tableau', index: 1 },
+        2,
+      ),
+    ).toBe(true);
+
+    expect(
+      engine.moveCards(
+        { zone: 'tableau', index: 0 },
+        { zone: 'tableau', index: 1 },
+        2,
+      ),
+    ).toBe(true);
+
+    const st = engine.getState();
+    expect(st.tableau[0].map((t) => t.card.id)).toEqual([
+      makeCard(3, 9).id,
+      makeCard(2, 8).id,
+    ]);
+    expect(st.tableau[1].map((t) => t.card.id)).toEqual([
+      makeCard(1, 8).id,
+      makeCard(0, 7).id,
+      makeCard(1, 6).id,
+    ]);
+  });
+
+  it('keeps cards underneath a depleted Draw-3 waste fan visible and playable', () => {
+    const engine = new SolitaireEngine({ drawMode: 3 }, 1);
+    setInternalBoard(engine, {
+      // 1st draw-3: AC, AD, AH (top=AH); 2nd draw-3: 2C, 2D, 2H (top=2H)
+      stock: [
+        makeCard(2, 2),
+        makeCard(1, 2),
+        makeCard(0, 2),
+        makeCard(2, 1),
+        makeCard(1, 1),
+        makeCard(0, 1),
+      ],
+      waste: [],
+      wasteVisibleCount: 0,
+      foundations: [[], [], [], []],
+      tableau: [
+        [{ card: makeCard(3, 3), faceUp: true }], // 3S accepts 2H
+        [{ card: makeCard(0, 3), faceUp: true }], // 3C accepts 2D
+        [{ card: makeCard(2, 3), faceUp: true }], // 3H accepts 2C
+        [],
+        [],
+        [],
+        [],
+      ],
+    });
+
+    expect(engine.clickStock()).toBe(true);
+    expect(engine.clickStock()).toBe(true);
+    expect(engine.getState().waste).toHaveLength(6);
+    expect(engine.getState().wasteVisibleCount).toBe(3);
+
+    expect(engine.moveCards({ zone: 'waste' }, { zone: 'tableau', index: 0 })).toBe(true); // 2H
+    expect(engine.moveCards({ zone: 'waste' }, { zone: 'tableau', index: 1 })).toBe(true); // 2D
+    expect(engine.moveCards({ zone: 'waste' }, { zone: 'tableau', index: 2 })).toBe(true); // 2C
+
+    let st = engine.getState();
+    expect(st.waste).toHaveLength(3);
+    expect(st.wasteVisibleCount).toBe(1);
+    expect(st.waste[st.waste.length - 1]!.id).toBe(makeCard(2, 1).id); // AH
+
+    expect(engine.autoMoveToFoundation({ zone: 'waste' })).toBe(true); // plays AH
+    st = engine.getState();
+    expect(st.waste).toHaveLength(2);
+    expect(st.wasteVisibleCount).toBe(1);
+    expect(st.waste[st.waste.length - 1]!.id).toBe(makeCard(1, 1).id); // AD
+    expect(engine.autoMoveToFoundation({ zone: 'waste' })).toBe(true); // plays AD
+  });
+
+  it('supports returning cards from foundation back to tableau with score penalties', () => {
+    const stdEngine = new SolitaireEngine(
+      { drawMode: 1, scoringMode: 'standard' },
+      1,
+    );
+    setInternalBoard(stdEngine, {
+      stock: [],
+      waste: [makeCard(0, 2)], // 2C
+      wasteVisibleCount: 1,
+      foundations: [[], [], [], []],
+      tableau: [
+        [{ card: makeCard(2, 3), faceUp: true }], // 3H
+        [{ card: makeCard(0, 1), faceUp: true }], // AC
+        [],
+        [],
+        [],
+        [],
+        [],
+      ],
+    });
+    expect(stdEngine.moveCards({ zone: 'tableau', index: 1 }, { zone: 'foundation', index: 0 })).toBe(true);
+    expect(stdEngine.moveCards({ zone: 'waste' }, { zone: 'foundation', index: 0 })).toBe(true);
+    expect(stdEngine.getState().score).toBe(20);
+
+    expect(
+      stdEngine.moveCards(
+        { zone: 'foundation', index: 0 },
+        { zone: 'tableau', index: 0 },
+      ),
+    ).toBe(true);
+    const stdAfter = stdEngine.getState();
+    expect(stdAfter.foundations[0].map((c) => c.id)).toEqual([makeCard(0, 1).id]);
+    expect(stdAfter.tableau[0].map((t) => t.card.id)).toEqual([
+      makeCard(2, 3).id,
+      makeCard(0, 2).id,
+    ]);
+    expect(stdAfter.score).toBe(5); // 20 - 15
+
+    const vegasEngine = new SolitaireEngine(
+      { drawMode: 1, scoringMode: 'vegas' },
+      1,
+    );
+    setInternalBoard(vegasEngine, {
+      stock: [],
+      waste: [makeCard(0, 2)],
+      wasteVisibleCount: 1,
+      foundations: [[], [], [], []],
+      tableau: [
+        [{ card: makeCard(2, 3), faceUp: true }],
+        [{ card: makeCard(0, 1), faceUp: true }],
+        [],
+        [],
+        [],
+        [],
+        [],
+      ],
+    });
+    expect(vegasEngine.moveCards({ zone: 'tableau', index: 1 }, { zone: 'foundation', index: 0 })).toBe(true);
+    expect(vegasEngine.moveCards({ zone: 'waste' }, { zone: 'foundation', index: 0 })).toBe(true);
+    expect(vegasEngine.getState().score).toBe(-42); // -52 + 5 + 5
+
+    expect(
+      vegasEngine.moveCards(
+        { zone: 'foundation', index: 0 },
+        { zone: 'tableau', index: 0 },
+      ),
+    ).toBe(true);
+    expect(vegasEngine.getState().score).toBe(-47); // -42 - 5
+  });
 });

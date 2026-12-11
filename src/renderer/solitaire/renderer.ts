@@ -22,6 +22,7 @@ import {
   computeTableLayout,
   findBestDropTarget,
   hitTestTable,
+  resolveWasteRenderLayout,
   type DropMatch,
   type Rect,
   type TableLayout,
@@ -326,16 +327,19 @@ export class SolitaireRenderer {
     }
 
     // 3. Waste
-    if (state.waste.length > 0) {
-      for (const rect of layout.waste.underStackRects) {
+    const draggingWaste = Boolean(
+      activeDrag && activeDrag.from.zone === 'waste',
+    );
+    const wasteView = resolveWasteRenderLayout(
+      layout.waste,
+      state.waste,
+      draggingWaste,
+    );
+    if (wasteView.visibleCards.length > 0) {
+      for (const rect of wasteView.underStackRects) {
         ctx.drawImage(this.getFaceSprite(state.waste[0]!.id), rect.x, rect.y);
       }
-      const vis = layout.waste.visibleCards;
-      for (let i = 0; i < vis.length; i++) {
-        const vc = vis[i]!;
-        if (activeDrag && activeDrag.from.zone === 'waste' && vc.isTop) {
-          continue;
-        }
+      for (const vc of wasteView.visibleCards) {
         ctx.drawImage(this.getFaceSprite(vc.card.id), vc.rect.x, vc.rect.y);
       }
     }
