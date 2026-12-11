@@ -8,7 +8,9 @@ import {
   extractWindowPrefs,
   focusWindow,
   getWindowZIndex,
+  launchWindow,
   minimizeWindow,
+  openAboutOverlay,
   selectTaskbarWindow,
   toggleAboutOverlay,
   toggleMaximizeWindow,
@@ -118,9 +120,46 @@ describe('Desktop windowManager', () => {
       solitaire: { maximized: true },
     });
 
+    state = openAboutOverlay(state);
+    expect(state.aboutOpen).toBe(true);
+    state = openAboutOverlay(state);
+    expect(state.aboutOpen).toBe(true);
+    state = closeAboutOverlay(state);
+    expect(state.aboutOpen).toBe(false);
     state = toggleAboutOverlay(state);
     expect(state.aboutOpen).toBe(true);
     state = closeAboutOverlay(state);
     expect(state.aboutOpen).toBe(false);
+  });
+
+  it('launchWindow opens closed, un-minimizes, and focuses without minimizing an already-focused window', () => {
+    let state = createDesktopState(
+      ['solitaire', 'minesweeper'],
+      DEFAULT_GLOBAL_UI_SETTINGS,
+    );
+
+    // Closed game launches open and focused
+    state = launchWindow(state, 'minesweeper');
+    expect(state.windows.minesweeper?.open).toBe(true);
+    expect(state.windows.minesweeper?.minimized).toBe(false);
+    expect(state.focusedId).toBe('minesweeper');
+
+    // Calling launchWindow on an already-focused window keeps it open and focused (unlike taskbar toggle)
+    state = launchWindow(state, 'minesweeper');
+    expect(state.windows.minesweeper?.open).toBe(true);
+    expect(state.windows.minesweeper?.minimized).toBe(false);
+    expect(state.focusedId).toBe('minesweeper');
+
+    // Minimized window is restored and brought to top of zOrder
+    state = minimizeWindow(state, 'minesweeper');
+    expect(state.windows.minesweeper?.minimized).toBe(true);
+    expect(state.focusedId).toBe('solitaire');
+
+    state = launchWindow(state, 'minesweeper');
+    expect(state.windows.minesweeper?.minimized).toBe(false);
+    expect(state.focusedId).toBe('minesweeper');
+    expect(getWindowZIndex(state, 'minesweeper')).toBeGreaterThan(
+      getWindowZIndex(state, 'solitaire'),
+    );
   });
 });

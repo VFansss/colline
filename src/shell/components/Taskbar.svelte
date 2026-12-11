@@ -3,7 +3,7 @@
   import { m } from '../../paraglide/messages';
   import type { Locale } from '../../paraglide/runtime';
   import type { GameId } from '../desktop/registry';
-  import { drawAboutIcon, drawGlobeIcon } from '../icons';
+  import { drawCollineStartIcon, drawGlobeIcon } from '../icons';
 
   export interface TaskbarGameItem {
     readonly id: GameId;
@@ -15,86 +15,65 @@
   }
 
   interface Props {
-    aboutOpen: boolean;
+    startMenuOpen: boolean;
     languageOpen: boolean;
     languageMinimized: boolean;
     languageFocused: boolean;
     games: readonly TaskbarGameItem[];
     activeLocale: Locale;
-    onSelectAbout: () => void;
+    onToggleStartMenu: () => void;
     onSelectLanguage: () => void;
     onSelectGame: (id: GameId) => void;
   }
 
   let {
-    aboutOpen,
+    startMenuOpen,
     languageOpen,
     languageMinimized,
     languageFocused,
     games,
     activeLocale,
-    onSelectAbout,
+    onToggleStartMenu,
     onSelectLanguage,
     onSelectGame,
   }: Props = $props();
+
+  let openGames = $derived(games.filter((g) => g.open));
 </script>
 
 <footer class="taskbar-strip" aria-label={m.taskbar_aria()}>
+  <button
+    type="button"
+    data-start-btn
+    class={['start-btn', { 'is-active': startMenuOpen }]}
+    aria-haspopup="menu"
+    aria-expanded={startMenuOpen}
+    onclick={onToggleStartMenu}
+  >
+    <canvas
+      {@attach drawCollineStartIcon}
+      class="title-icon"
+      width="16"
+      height="16"
+      aria-hidden="true"
+    ></canvas>
+    <span>{m.start_button()}</span>
+  </button>
+
+  <span class="taskbar-divider" aria-hidden="true"></span>
+
   <div class="taskbar-apps">
-    <button
-      type="button"
-      class={['taskbar-app-btn', { 'is-active': aboutOpen }]}
-      aria-pressed={aboutOpen}
-      onclick={onSelectAbout}
-    >
-      <canvas
-        {@attach drawAboutIcon}
-        class="title-icon"
-        width="16"
-        height="16"
-        aria-hidden="true"
-      ></canvas>
-      <span>{m.about_app_title()}</span>
-    </button>
-
-    <button
-      type="button"
-      class={[
-        'taskbar-app-btn',
-        {
-          'is-active': languageOpen && !languageMinimized && languageFocused,
-          'is-closed': !languageOpen,
-        },
-      ]}
-      aria-pressed={languageOpen && !languageMinimized && languageFocused}
-      onclick={onSelectLanguage}
-    >
-      <canvas
-        {@attach drawGlobeIcon}
-        class="title-icon"
-        width="16"
-        height="16"
-        aria-hidden="true"
-      ></canvas>
-      <span>{m.lang_app_title()}</span>
-    </button>
-
-    <span class="taskbar-divider" aria-hidden="true"></span>
-
-    {#each games as game (game.id)}
+    {#each openGames as game (game.id)}
       <button
         type="button"
         data-taskbar-game={game.id}
         class={[
           'taskbar-app-btn',
           'taskbar-game-btn',
-          {
-            'is-active': game.open && !game.minimized && game.focused,
-            'is-closed': !game.open,
-          },
+          { 'is-active': !game.minimized && game.focused },
         ]}
-        aria-pressed={game.open && !game.minimized && game.focused}
-        title={game.open ? game.title : m.taskbar_reopen_game({ game: game.title })}
+        aria-pressed={!game.minimized && game.focused}
+        title={game.title}
         onclick={() => onSelectGame(game.id)}
       >
         <canvas
@@ -107,6 +86,29 @@
         <span>{game.title}</span>
       </button>
     {/each}
+
+    {#if languageOpen}
+      <button
+        type="button"
+        data-taskbar-app="language"
+        class={[
+          'taskbar-app-btn',
+          { 'is-active': !languageMinimized && languageFocused },
+        ]}
+        aria-pressed={!languageMinimized && languageFocused}
+        title={m.lang_app_title()}
+        onclick={onSelectLanguage}
+      >
+        <canvas
+          {@attach drawGlobeIcon}
+          class="title-icon"
+          width="16"
+          height="16"
+          aria-hidden="true"
+        ></canvas>
+        <span>{m.lang_app_title()}</span>
+      </button>
+    {/if}
   </div>
 
   <button
