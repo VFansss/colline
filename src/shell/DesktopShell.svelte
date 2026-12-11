@@ -17,6 +17,7 @@
   import LanguageApp from './components/LanguageApp.svelte';
   import Taskbar, { type TaskbarGameItem } from './components/Taskbar.svelte';
   import { GAME_IDS, GAME_REGISTRY, type GameId } from './desktop/registry';
+  import HeartsWindow from './games/HeartsWindow.svelte';
   import SolitaireWindow from './games/SolitaireWindow.svelte';
   import { getActiveLocale } from './i18n/locale.svelte';
   import { loadGlobalUiSettings, updateGlobalUiSettings } from './storage';
@@ -29,6 +30,7 @@
 
   let activeLocale = $derived(getActiveLocale());
   let solitaireWin = $derived(desktop.windows.solitaire);
+  let heartsWin = $derived(desktop.windows.hearts);
   let langWin = $derived(desktop.windows[LANGUAGE_WINDOW_ID]);
 
   let taskbarGames = $derived<TaskbarGameItem[]>(
@@ -114,6 +116,30 @@
         }}
         onClose={() => {
           desktop = closeWindow(desktop, 'solitaire');
+        }}
+      />
+    {/if}
+
+    {#if heartsWin?.open}
+      <HeartsWindow
+        focused={desktop.focusedId === 'hearts'}
+        minimized={heartsWin.minimized}
+        maximized={heartsWin.maximized}
+        zIndex={getWindowZIndex(desktop, 'hearts')}
+        aboutOpen={desktop.aboutOpen}
+        onFocus={() => {
+          desktop = focusWindow(desktop, 'hearts');
+          persistDesktopPrefs(desktop);
+        }}
+        onMinimize={() => {
+          desktop = minimizeWindow(desktop, 'hearts');
+        }}
+        onToggleMaximize={() => {
+          desktop = toggleMaximizeWindow(desktop, 'hearts');
+          persistDesktopPrefs(desktop);
+        }}
+        onClose={() => {
+          desktop = closeWindow(desktop, 'hearts');
         }}
       />
     {/if}
