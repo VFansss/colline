@@ -708,11 +708,21 @@ body {
   cursor: pointer;
 }
 
-.start-menu-item:hover,
-.start-menu-item:focus-visible {
+.start-menu-item:hover:not(:disabled),
+.start-menu-item:focus-visible:not(:disabled) {
   background-color: #0a246a;
   color: #ffffff;
   outline: none;
+}
+
+.start-menu-item:disabled {
+  color: #808080;
+  text-shadow: 1px 1px 0 #ffffff;
+  cursor: default;
+}
+
+.start-menu-item:disabled .start-menu-icon {
+  opacity: 0.55;
 }
 
 .start-menu-icon {

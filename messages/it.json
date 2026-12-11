@@ -47,6 +47,8 @@
   "taskbar_aria": "Barra delle applicazioni",
   "start_button": "Start",
   "start_menu_aria": "Menu Start di CollineOS",
+  "start_menu_fullscreen": "Schermo intero",
+  "start_menu_exit_fullscreen": "Esci da schermo intero",
   "start_menu_info": "Info",
   "lang_app_title": "Lingua",
   "lang_fieldset": "Lingua interfaccia",

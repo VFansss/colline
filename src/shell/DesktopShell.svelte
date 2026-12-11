@@ -26,15 +26,30 @@
   import MinesweeperWindow from './games/MinesweeperWindow.svelte';
   import SolitaireWindow from './games/SolitaireWindow.svelte';
   import SpiderWindow from './games/SpiderWindow.svelte';
+  import {
+    isDocumentFullscreen,
+    isFullscreenSupported,
+    subscribeFullscreenChange,
+    toggleDocumentFullscreen,
+  } from './fullscreen';
   import { getActiveLocale } from './i18n/locale.svelte';
   import { loadGlobalUiSettings, updateGlobalUiSettings } from './storage';
 
   const initialGlobal = loadGlobalUiSettings();
+  const fullscreenSupported = isFullscreenSupported();
 
   let desktop = $state<DesktopState>(
     createDesktopState(GAME_IDS, initialGlobal),
   );
   let startMenuOpen = $state<boolean>(false);
+  let isFullscreen = $state<boolean>(isDocumentFullscreen());
+
+  $effect(() => {
+    isFullscreen = isDocumentFullscreen();
+    return subscribeFullscreenChange((active) => {
+      isFullscreen = active;
+    });
+  });
 
   let activeLocale = $derived(getActiveLocale());
   let solitaireWin = $derived(desktop.windows.solitaire);
@@ -89,6 +104,14 @@
   function handleOpenInfoFromMenu(): void {
     startMenuOpen = false;
     desktop = openAboutOverlay(desktop);
+  }
+
+  function handleToggleFullscreenFromMenu(): void {
+    const pending = toggleDocumentFullscreen();
+    startMenuOpen = false;
+    void pending.then((active) => {
+      isFullscreen = active;
+    });
   }
 
   function handleSelectGameTask(id: GameId): void {
@@ -336,7 +359,10 @@
   {#if startMenuOpen}
     <StartMenu
       games={taskbarGames}
+      {isFullscreen}
+      {fullscreenSupported}
       onLaunchGame={handleLaunchGameFromMenu}
+      onToggleFullscreen={handleToggleFullscreenFromMenu}
       onLaunchLanguage={handleLaunchLanguageFromMenu}
       onOpenInfo={handleOpenInfoFromMenu}
     />

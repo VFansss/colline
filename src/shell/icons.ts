@@ -110,3 +110,42 @@ export const drawCollineStartIcon: Attachment<HTMLCanvasElement> = (canvas) => {
   ctx.fillRect(2, 9, 4, 1);
   ctx.fillRect(6, 10, 3, 1);
 };
+
+export const drawFullscreenIcon: Attachment<HTMLCanvasElement> = (canvas) => {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, 16, 16);
+
+  // Original 16x16 pixel fullscreen monitor icon with four corner expand arrows
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(1, 1, 14, 14);
+
+  ctx.fillStyle = '#008080';
+  ctx.fillRect(2, 2, 12, 12);
+
+  ctx.fillStyle = '#FFFFFF';
+  // Top-left arrow
+  ctx.fillRect(3, 3, 3, 1);
+  ctx.fillRect(3, 4, 1, 2);
+  ctx.fillRect(4, 4, 1, 1);
+  ctx.fillRect(5, 5, 1, 1);
+
+  // Top-right arrow
+  ctx.fillRect(10, 3, 3, 1);
+  ctx.fillRect(12, 4, 1, 2);
+  ctx.fillRect(11, 4, 1, 1);
+  ctx.fillRect(10, 5, 1, 1);
+
+  // Bottom-left arrow
+  ctx.fillRect(3, 12, 3, 1);
+  ctx.fillRect(3, 10, 1, 2);
+  ctx.fillRect(4, 11, 1, 1);
+  ctx.fillRect(5, 10, 1, 1);
+
+  // Bottom-right arrow
+  ctx.fillRect(10, 12, 3, 1);
+  ctx.fillRect(12, 10, 1, 2);
+  ctx.fillRect(11, 11, 1, 1);
+  ctx.fillRect(10, 10, 1, 1);
+};

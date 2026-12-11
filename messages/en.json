@@ -47,6 +47,8 @@
   "taskbar_aria": "Taskbar",
   "start_button": "Start",
   "start_menu_aria": "CollineOS Start menu",
+  "start_menu_fullscreen": "Fullscreen",
+  "start_menu_exit_fullscreen": "Exit Fullscreen",
   "start_menu_info": "Info",
   "lang_app_title": "Language",
   "lang_fieldset": "Interface language",
