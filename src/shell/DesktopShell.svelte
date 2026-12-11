@@ -17,6 +17,7 @@
   import LanguageApp from './components/LanguageApp.svelte';
   import Taskbar, { type TaskbarGameItem } from './components/Taskbar.svelte';
   import { GAME_IDS, GAME_REGISTRY, type GameId } from './desktop/registry';
+  import FreecellWindow from './games/FreecellWindow.svelte';
   import HeartsWindow from './games/HeartsWindow.svelte';
   import MinesweeperWindow from './games/MinesweeperWindow.svelte';
   import SolitaireWindow from './games/SolitaireWindow.svelte';
@@ -32,6 +33,7 @@
   let activeLocale = $derived(getActiveLocale());
   let solitaireWin = $derived(desktop.windows.solitaire);
   let minesweeperWin = $derived(desktop.windows.minesweeper);
+  let freecellWin = $derived(desktop.windows.freecell);
   let heartsWin = $derived(desktop.windows.hearts);
   let langWin = $derived(desktop.windows[LANGUAGE_WINDOW_ID]);
 
@@ -142,6 +144,30 @@
         }}
         onClose={() => {
           desktop = closeWindow(desktop, 'minesweeper');
+        }}
+      />
+    {/if}
+
+    {#if freecellWin?.open}
+      <FreecellWindow
+        focused={desktop.focusedId === 'freecell'}
+        minimized={freecellWin.minimized}
+        maximized={freecellWin.maximized}
+        zIndex={getWindowZIndex(desktop, 'freecell')}
+        aboutOpen={desktop.aboutOpen}
+        onFocus={() => {
+          desktop = focusWindow(desktop, 'freecell');
+          persistDesktopPrefs(desktop);
+        }}
+        onMinimize={() => {
+          desktop = minimizeWindow(desktop, 'freecell');
+        }}
+        onToggleMaximize={() => {
+          desktop = toggleMaximizeWindow(desktop, 'freecell');
+          persistDesktopPrefs(desktop);
+        }}
+        onClose={() => {
+          desktop = closeWindow(desktop, 'freecell');
         }}
       />
     {/if}
