@@ -49,8 +49,13 @@
     windowTitle?: string;
     icon?: Attachment<HTMLCanvasElement>;
     styleClass?: string;
+    customTitle?: string;
     bestTimesTitle?: string;
     minesLabel?: string;
+    canvasAriaLabel?: string;
+    touchDigLabel?: string;
+    touchFlagLabel?: string;
+    touchHint?: string;
   }
 
   let {
@@ -68,8 +73,13 @@
     windowTitle,
     icon = drawMinesweeperIcon,
     styleClass = '',
+    customTitle,
     bestTimesTitle,
     minesLabel,
+    canvasAriaLabel,
+    touchDigLabel,
+    touchFlagLabel,
+    touchHint,
   }: Props = $props();
 
   const resolvedGameId = untrack(() => gameId);
@@ -100,6 +110,10 @@
 
   let activeLocale = $derived(getActiveLocale());
   let resolvedTitle = $derived(windowTitle ?? m.mines_app_title());
+  let resolvedCanvasAria = $derived(canvasAriaLabel ?? m.mines_canvas_aria());
+  let resolvedTouchDig = $derived(touchDigLabel ?? m.mines_touch_dig());
+  let resolvedTouchFlag = $derived(touchFlagLabel ?? m.mines_touch_flag());
+  let resolvedTouchHint = $derived(touchHint ?? m.mines_touch_hint());
   let timerActive = $derived(
     hud.status === 'playing' &&
       !minimized &&
@@ -327,8 +341,9 @@
     if (!menuOpen) {
       return;
     }
-    const target = e.target as HTMLElement | null;
-    if (target && !target.closest('.minesweeper-window .menu-bar')) {
+    const target = e.target as Node | null;
+    const menuBar = windowEl?.querySelector('.menu-bar');
+    if (!target || !menuBar?.contains(target)) {
       menuOpen = false;
     }
   }
@@ -592,7 +607,7 @@
         {@attach syncThemeAttachment}
         {@attach syncLayoutAttachment}
         class="minesweeper-canvas"
-        aria-label={m.mines_canvas_aria()}
+        aria-label={resolvedCanvasAria}
       ></canvas>
     </div>
 
@@ -605,7 +620,7 @@
           aria-pressed={touchMode === 'dig'}
           onclick={() => selectTouchMode('dig')}
         >
-          {m.mines_touch_dig()}
+          {resolvedTouchDig}
         </button>
         <button
           type="button"
@@ -614,10 +629,10 @@
           aria-pressed={touchMode === 'flag'}
           onclick={() => selectTouchMode('flag')}
         >
-          {m.mines_touch_flag()}
+          {resolvedTouchFlag}
         </button>
       </div>
-      <span class="minesweeper-touch-hint">{m.mines_touch_hint()}</span>
+      <span class="minesweeper-touch-hint">{resolvedTouchHint}</span>
     </div>
   </div>
 </div>
@@ -628,6 +643,7 @@
       rows={hud.rows}
       cols={hud.cols}
       mines={hud.mineCount}
+      title={customTitle}
       {minesLabel}
       onConfirm={handleCustomConfirm}
       onCancel={() => {

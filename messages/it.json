@@ -128,5 +128,11 @@
   "mines_touch_dig": "Scava",
   "mines_touch_flag": "Bandiera",
   "mines_touch_hint": "Tieni premuto per bandierina",
-  "mines_canvas_aria": "Griglia di Campo minato"
+  "mines_canvas_aria": "Griglia di Campo minato",
+  "flower_app_title": "Prato fiorito",
+  "flower_custom_title": "Campo personalizzato",
+  "flower_custom_flowers": "Fiori:",
+  "flower_best_times_title": "Tempi migliori",
+  "flower_touch_reveal": "Scopri",
+  "flower_canvas_aria": "Griglia di Prato fiorito"
 }

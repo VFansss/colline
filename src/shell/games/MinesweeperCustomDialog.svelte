@@ -7,6 +7,7 @@
     rows: number;
     cols: number;
     mines: number;
+    title?: string;
     minesLabel?: string;
     onConfirm: (config: BoardConfig) => void;
     onCancel: () => void;
@@ -16,10 +17,14 @@
     rows,
     cols,
     mines,
-    minesLabel = m.mines_custom_mines(),
+    title,
+    minesLabel,
     onConfirm,
     onCancel,
   }: Props = $props();
+
+  let resolvedTitle = $derived(title ?? m.mines_custom_title());
+  let resolvedMinesLabel = $derived(minesLabel ?? m.mines_custom_mines());
 
   let rowsInput = $state<string>(String(untrack(() => rows)));
   let colsInput = $state<string>(String(untrack(() => cols)));
@@ -49,7 +54,7 @@
     aria-labelledby="mines-custom-title"
   >
     <div class="dialog-title">
-      <span id="mines-custom-title">{m.mines_custom_title()}</span>
+      <span id="mines-custom-title">{resolvedTitle}</span>
       <button
         type="button"
         class="win-ctrl-btn"
@@ -86,7 +91,7 @@
           </div>
 
           <div class="minesweeper-field-row">
-            <label for="mines-custom-mines">{minesLabel}</label>
+            <label for="mines-custom-mines">{resolvedMinesLabel}</label>
             <input
               id="mines-custom-mines"
               type="text"

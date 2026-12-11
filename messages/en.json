@@ -128,5 +128,11 @@
   "mines_touch_dig": "Dig",
   "mines_touch_flag": "Flag",
   "mines_touch_hint": "Long-press to flag",
-  "mines_canvas_aria": "Minesweeper board"
+  "mines_canvas_aria": "Minesweeper board",
+  "flower_app_title": "Flower Field",
+  "flower_custom_title": "Custom Field",
+  "flower_custom_flowers": "Flowers:",
+  "flower_best_times_title": "Best Times",
+  "flower_touch_reveal": "Reveal",
+  "flower_canvas_aria": "Flower Field board"
 }
