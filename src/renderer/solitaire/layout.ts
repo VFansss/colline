@@ -143,6 +143,92 @@ function buildStepLayers(
   return rects;
 }
 
+/**
+ * Computes the waste pile stack and fan geometry for a given visible fan count.
+ */
+export function computeWasteLayout(
+  baseRect: Rect,
+  waste: readonly Card[],
+  wasteVisibleCount: number,
+): WasteLayout {
+  const wasteLen = waste.length;
+  const visCount =
+    wasteLen === 0
+      ? 0
+      : Math.max(1, Math.min(wasteLen, wasteVisibleCount || 1));
+  const hiddenCount = wasteLen - visCount;
+  const underSteps = hiddenCount > 0 ? stockStackSteps(hiddenCount) : 0;
+  const underStackRects: Rect[] = [];
+  for (let s = 0; s < underSteps; s++) {
+    underStackRects.push({
+      x: baseRect.x + s * 2,
+      y: baseRect.y + s,
+      w: LAYOUT_CARD_W,
+      h: LAYOUT_CARD_H,
+    });
+  }
+
+  const fanStartX = baseRect.x + underSteps * 2;
+  const fanStartY = baseRect.y + underSteps;
+
+  const visibleCards: WasteCardLayout[] = [];
+  const startIdx = wasteLen - visCount;
+  for (let k = 0; k < visCount; k++) {
+    const card = waste[startIdx + k]!;
+    visibleCards.push({
+      card,
+      rect: {
+        x: fanStartX + k * WASTE_FAN_DX,
+        y: fanStartY + k * WASTE_FAN_DY,
+        w: LAYOUT_CARD_W,
+        h: LAYOUT_CARD_H,
+      },
+      isTop: k === visCount - 1,
+    });
+  }
+
+  return {
+    baseRect,
+    underStackRects,
+    visibleCards,
+    topRect:
+      visibleCards.length > 0
+        ? visibleCards[visibleCards.length - 1]!.rect
+        : baseRect,
+  };
+}
+
+/**
+ * Resolves the rendered waste pile while its top card is actively dragged,
+ * revealing the card underneath whenever only one fanned card was visible.
+ */
+export function resolveWasteRenderLayout(
+  wasteLayout: WasteLayout,
+  waste: readonly Card[],
+  isDraggingWasteTop: boolean,
+): WasteLayout {
+  if (!isDraggingWasteTop || waste.length === 0) {
+    return wasteLayout;
+  }
+  if (wasteLayout.visibleCards.length > 1) {
+    const remainingVisible = wasteLayout.visibleCards
+      .slice(0, -1)
+      .map((vc, idx, arr) => ({
+        ...vc,
+        isTop: idx === arr.length - 1,
+      }));
+    return {
+      baseRect: wasteLayout.baseRect,
+      underStackRects: wasteLayout.underStackRects,
+      visibleCards: remainingVisible,
+      topRect:
+        remainingVisible[remainingVisible.length - 1]?.rect ??
+        wasteLayout.baseRect,
+    };
+  }
+  return computeWasteLayout(wasteLayout.baseRect, waste.slice(0, -1), 1);
+}
+
 export function computeTableLayout(
   tableW: number,
   tableH: number,
@@ -183,51 +269,11 @@ export function computeTableLayout(
     w: LAYOUT_CARD_W,
     h: LAYOUT_CARD_H,
   };
-  const wasteLen = state.waste.length;
-  const visCount =
-    wasteLen === 0
-      ? 0
-      : Math.max(1, Math.min(wasteLen, state.wasteVisibleCount || 1));
-  const hiddenCount = wasteLen - visCount;
-  const underSteps = hiddenCount > 0 ? stockStackSteps(hiddenCount) : 0;
-  const underStackRects: Rect[] = [];
-  for (let s = 0; s < underSteps; s++) {
-    underStackRects.push({
-      x: colXs[1] + s * 2,
-      y: LAYOUT_TOP_Y + s,
-      w: LAYOUT_CARD_W,
-      h: LAYOUT_CARD_H,
-    });
-  }
-
-  const fanStartX = colXs[1] + underSteps * 2;
-  const fanStartY = LAYOUT_TOP_Y + underSteps;
-
-  const visibleCards: WasteCardLayout[] = [];
-  const startIdx = wasteLen - visCount;
-  for (let k = 0; k < visCount; k++) {
-    const card = state.waste[startIdx + k]!;
-    visibleCards.push({
-      card,
-      rect: {
-        x: fanStartX + k * WASTE_FAN_DX,
-        y: fanStartY + k * WASTE_FAN_DY,
-        w: LAYOUT_CARD_W,
-        h: LAYOUT_CARD_H,
-      },
-      isTop: k === visCount - 1,
-    });
-  }
-
-  const waste: WasteLayout = {
-    baseRect: wasteBase,
-    underStackRects,
-    visibleCards,
-    topRect:
-      visibleCards.length > 0
-        ? visibleCards[visibleCards.length - 1]!.rect
-        : wasteBase,
-  };
+  const waste = computeWasteLayout(
+    wasteBase,
+    state.waste,
+    state.wasteVisibleCount,
+  );
 
   // Foundations (cols 3..6, y = 5)
   const foundations = ([0, 1, 2, 3] as const).map((idx) => {

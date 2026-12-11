@@ -7,15 +7,17 @@
     extractWindowPrefs,
     focusWindow,
     getWindowZIndex,
+    launchWindow,
     minimizeWindow,
+    openAboutOverlay,
     selectTaskbarWindow,
-    toggleAboutOverlay,
     toggleMaximizeWindow,
     type DesktopState,
   } from '../core/desktop';
   import { m } from '../paraglide/messages';
   import AboutApp from './components/AboutApp.svelte';
   import LanguageApp from './components/LanguageApp.svelte';
+  import StartMenu from './components/StartMenu.svelte';
   import Taskbar, { type TaskbarGameItem } from './components/Taskbar.svelte';
   import { GAME_IDS, GAME_REGISTRY, type GameId } from './desktop/registry';
   import { drawFlowerfieldIcon } from './games/flowerfieldIcon';
@@ -32,6 +34,7 @@
   let desktop = $state<DesktopState>(
     createDesktopState(GAME_IDS, initialGlobal),
   );
+  let startMenuOpen = $state<boolean>(false);
 
   let activeLocale = $derived(getActiveLocale());
   let solitaireWin = $derived(desktop.windows.solitaire);
@@ -68,17 +71,49 @@
     });
   }
 
+  function handleToggleStartMenu(): void {
+    startMenuOpen = !startMenuOpen;
+  }
+
+  function handleLaunchGameFromMenu(id: GameId): void {
+    startMenuOpen = false;
+    desktop = launchWindow(desktop, id);
+    persistDesktopPrefs(desktop);
+  }
+
+  function handleLaunchLanguageFromMenu(): void {
+    startMenuOpen = false;
+    desktop = launchWindow(desktop, LANGUAGE_WINDOW_ID);
+  }
+
+  function handleOpenInfoFromMenu(): void {
+    startMenuOpen = false;
+    desktop = openAboutOverlay(desktop);
+  }
+
   function handleSelectGameTask(id: GameId): void {
+    startMenuOpen = false;
     desktop = selectTaskbarWindow(desktop, id);
     persistDesktopPrefs(desktop);
   }
 
   function handleSelectLanguageTask(): void {
+    startMenuOpen = false;
     desktop = selectTaskbarWindow(desktop, LANGUAGE_WINDOW_ID);
   }
 
-  function handleSelectAboutTask(): void {
-    desktop = toggleAboutOverlay(desktop);
+  function handleDesktopPointerDown(e: PointerEvent): void {
+    if (!startMenuOpen) {
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    if (
+      target &&
+      (target.closest('.start-menu-popup') || target.closest('.start-btn'))
+    ) {
+      return;
+    }
+    startMenuOpen = false;
   }
 
   function handleGlobalKeyDown(e: KeyboardEvent): void {
@@ -87,6 +122,10 @@
     }
     if (desktop.aboutOpen) {
       desktop = closeAboutOverlay(desktop);
+      return;
+    }
+    if (startMenuOpen) {
+      startMenuOpen = false;
       return;
     }
     const curLang = desktop.windows[LANGUAGE_WINDOW_ID];
@@ -101,7 +140,10 @@
   }
 </script>
 
-<svelte:window onkeydown={handleGlobalKeyDown} />
+<svelte:window
+  onkeydown={handleGlobalKeyDown}
+  onpointerdown={handleDesktopPointerDown}
+/>
 
 <div class="desktop-viewport">
   <div class="desktop-stage">
@@ -113,6 +155,7 @@
         zIndex={getWindowZIndex(desktop, 'solitaire')}
         aboutOpen={desktop.aboutOpen}
         onFocus={() => {
+          startMenuOpen = false;
           desktop = focusWindow(desktop, 'solitaire');
           persistDesktopPrefs(desktop);
         }}
@@ -137,6 +180,7 @@
         zIndex={getWindowZIndex(desktop, 'minesweeper')}
         aboutOpen={desktop.aboutOpen}
         onFocus={() => {
+          startMenuOpen = false;
           desktop = focusWindow(desktop, 'minesweeper');
           persistDesktopPrefs(desktop);
         }}
@@ -171,6 +215,7 @@
         zIndex={getWindowZIndex(desktop, 'flowerfield')}
         aboutOpen={desktop.aboutOpen}
         onFocus={() => {
+          startMenuOpen = false;
           desktop = focusWindow(desktop, 'flowerfield');
           persistDesktopPrefs(desktop);
         }}
@@ -195,6 +240,7 @@
         zIndex={getWindowZIndex(desktop, 'freecell')}
         aboutOpen={desktop.aboutOpen}
         onFocus={() => {
+          startMenuOpen = false;
           desktop = focusWindow(desktop, 'freecell');
           persistDesktopPrefs(desktop);
         }}
@@ -219,6 +265,7 @@
         zIndex={getWindowZIndex(desktop, 'hearts')}
         aboutOpen={desktop.aboutOpen}
         onFocus={() => {
+          startMenuOpen = false;
           desktop = focusWindow(desktop, 'hearts');
           persistDesktopPrefs(desktop);
         }}
@@ -243,6 +290,7 @@
         zIndex={getWindowZIndex(desktop, 'spider')}
         aboutOpen={desktop.aboutOpen}
         onFocus={() => {
+          startMenuOpen = false;
           desktop = focusWindow(desktop, 'spider');
           persistDesktopPrefs(desktop);
         }}
@@ -264,6 +312,7 @@
         focused={desktop.focusedId === LANGUAGE_WINDOW_ID}
         zIndex={getWindowZIndex(desktop, LANGUAGE_WINDOW_ID)}
         onFocus={() => {
+          startMenuOpen = false;
           desktop = focusWindow(desktop, LANGUAGE_WINDOW_ID);
         }}
         onMinimize={() => {
@@ -284,14 +333,23 @@
     />
   {/if}
 
+  {#if startMenuOpen}
+    <StartMenu
+      games={taskbarGames}
+      onLaunchGame={handleLaunchGameFromMenu}
+      onLaunchLanguage={handleLaunchLanguageFromMenu}
+      onOpenInfo={handleOpenInfoFromMenu}
+    />
+  {/if}
+
   <Taskbar
-    aboutOpen={desktop.aboutOpen}
+    {startMenuOpen}
     languageOpen={langWin?.open ?? false}
     languageMinimized={langWin?.minimized ?? false}
     languageFocused={desktop.focusedId === LANGUAGE_WINDOW_ID}
     games={taskbarGames}
     {activeLocale}
-    onSelectAbout={handleSelectAboutTask}
+    onToggleStartMenu={handleToggleStartMenu}
     onSelectLanguage={handleSelectLanguageTask}
     onSelectGame={handleSelectGameTask}
   />

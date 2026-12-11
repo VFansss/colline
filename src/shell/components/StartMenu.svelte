@@ -1,0 +1,91 @@
+<script lang="ts">
+  import { m } from '../../paraglide/messages';
+  import type { GameId } from '../desktop/registry';
+  import { drawAboutIcon, drawGlobeIcon } from '../icons';
+  import type { TaskbarGameItem } from './Taskbar.svelte';
+
+  interface Props {
+    games: readonly TaskbarGameItem[];
+    onLaunchGame: (id: GameId) => void;
+    onLaunchLanguage: () => void;
+    onOpenInfo: () => void;
+  }
+
+  let {
+    games,
+    onLaunchGame,
+    onLaunchLanguage,
+    onOpenInfo,
+  }: Props = $props();
+</script>
+
+<div
+  class="start-menu-popup"
+  role="menu"
+  aria-label={m.start_menu_aria()}
+>
+  <div class="start-menu-banner" aria-hidden="true">
+    <span class="start-menu-brand">
+      <span class="start-menu-brand-bold">Colline</span><span
+        class="start-menu-brand-light">OS</span
+      >
+    </span>
+  </div>
+
+  <div class="start-menu-items">
+    {#each games as game (game.id)}
+      <button
+        type="button"
+        role="menuitem"
+        class="start-menu-item"
+        data-start-game={game.id}
+        onclick={() => onLaunchGame(game.id)}
+      >
+        <canvas
+          {@attach game.icon}
+          class="start-menu-icon"
+          width="16"
+          height="16"
+          aria-hidden="true"
+        ></canvas>
+        <span class="start-menu-label">{game.title}</span>
+      </button>
+    {/each}
+
+    <button
+      type="button"
+      role="menuitem"
+      class="start-menu-item"
+      data-start-app="language"
+      onclick={onLaunchLanguage}
+    >
+      <canvas
+        {@attach drawGlobeIcon}
+        class="start-menu-icon"
+        width="16"
+        height="16"
+        aria-hidden="true"
+      ></canvas>
+      <span class="start-menu-label">{m.lang_app_title()}</span>
+    </button>
+
+    <div class="start-menu-separator" role="separator"></div>
+
+    <button
+      type="button"
+      role="menuitem"
+      class="start-menu-item"
+      data-start-app="info"
+      onclick={onOpenInfo}
+    >
+      <canvas
+        {@attach drawAboutIcon}
+        class="start-menu-icon"
+        width="16"
+        height="16"
+        aria-hidden="true"
+      ></canvas>
+      <span class="start-menu-label">{m.start_menu_info()}</span>
+    </button>
+  </div>
+</div>

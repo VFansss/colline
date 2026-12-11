@@ -212,6 +212,20 @@ export function reopenWindow(state: DesktopState, id: string): DesktopState {
   };
 }
 
+export function launchWindow(state: DesktopState, id: string): DesktopState {
+  return reopenWindow(state, id);
+}
+
+export function openAboutOverlay(state: DesktopState): DesktopState {
+  if (state.aboutOpen) {
+    return state;
+  }
+  return {
+    ...state,
+    aboutOpen: true,
+  };
+}
+
 export function toggleAboutOverlay(state: DesktopState): DesktopState {
   return {
     ...state,

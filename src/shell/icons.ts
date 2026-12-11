@@ -77,3 +77,36 @@ export const drawAboutIcon: Attachment<HTMLCanvasElement> = (canvas) => {
   ctx.fillRect(4, 5, 8, 1);
   ctx.fillRect(5, 7, 6, 1);
 };
+
+export const drawCollineStartIcon: Attachment<HTMLCanvasElement> = (canvas) => {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, 16, 16);
+
+  // Original 16x16 pixel-art CollineOS emblem: blue sky, sun, layered hills
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(1, 1, 14, 14);
+
+  // Sky
+  ctx.fillStyle = '#3890D8';
+  ctx.fillRect(2, 2, 12, 12);
+
+  // Warm sun
+  ctx.fillStyle = '#FFE040';
+  ctx.fillRect(10, 3, 2, 2);
+
+  // Back hill
+  ctx.fillStyle = '#2EA838';
+  ctx.fillRect(8, 7, 6, 7);
+  ctx.fillRect(6, 8, 2, 6);
+  ctx.fillRect(4, 9, 2, 5);
+
+  // Front hill + bright ridge
+  ctx.fillStyle = '#1E7E28';
+  ctx.fillRect(2, 9, 7, 5);
+  ctx.fillRect(9, 11, 5, 3);
+  ctx.fillStyle = '#58D050';
+  ctx.fillRect(2, 9, 4, 1);
+  ctx.fillRect(6, 10, 3, 1);
+};
