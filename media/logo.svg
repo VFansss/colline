@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="CollineOS">
+  <title>CollineOS</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2374C4" />
+      <stop offset="0.52" stop-color="#3890D8" />
+      <stop offset="1" stop-color="#76C4F5" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFE040" stop-opacity="0.45" />
+      <stop offset="1" stop-color="#FFE040" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="backHill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#38BD42" />
+      <stop offset="1" stop-color="#258F2E" />
+    </linearGradient>
+    <linearGradient id="frontHill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#238F2D" />
+      <stop offset="0.6" stop-color="#1E7E28" />
+      <stop offset="1" stop-color="#145E1C" />
+    </linearGradient>
+    <clipPath id="sceneClip">
+      <rect x="28" y="28" width="200" height="200" />
+    </clipPath>
+  </defs>
+
+  <!-- Outer classic keyline -->
+  <rect x="10" y="10" width="236" height="236" rx="6" fill="#000000" />
+
+  <!-- Classic 3D raised bevel frame -->
+  <rect x="14" y="14" width="228" height="228" fill="#D4D0C8" />
+  <polygon points="14,14 242,14 238,18 18,18 18,238 14,242" fill="#FFFFFF" />
+  <polygon points="242,14 242,242 14,242 18,238 238,238 238,18" fill="#404040" />
+  <polygon points="18,18 238,18 235,21 21,21 21,235 18,238" fill="#DFDFDF" />
+  <polygon points="238,18 238,238 18,238 21,235 235,235 235,21" fill="#808080" />
+
+  <!-- Sunken inner border around landscape -->
+  <polygon points="26,26 230,26 228,28 28,28 28,228 26,230" fill="#404040" />
+  <polygon points="230,26 230,230 26,230 28,228 228,228 228,28" fill="#FFFFFF" />
+
+  <!-- Clipped sky, sun, and layered hills -->
+  <g clip-path="url(#sceneClip)">
+    <rect x="28" y="28" width="200" height="200" fill="url(#sky)" />
+
+    <!-- Subtle geometric cloud wisp -->
+    <g fill="#EAF6FF" opacity="0.86">
+      <rect x="48" y="68" width="64" height="12" rx="6" />
+      <circle cx="66" cy="67" r="11" />
+      <circle cx="88" cy="64" r="13" />
+      <circle cx="104" cy="70" r="8" />
+    </g>
+
+    <!-- Warm sun -->
+    <circle cx="176" cy="74" r="36" fill="url(#sunGlow)" />
+    <circle cx="176" cy="74" r="20" fill="#FFE040" />
+    <circle cx="176" cy="74" r="11" fill="#FFF394" />
+
+    <!-- Back hill -->
+    <path d="M 28,154 Q 94,142 148,118 Q 190,101 228,116 L 228,228 L 28,228 Z" fill="url(#backHill)" />
+    <path d="M 102,136 Q 146,118 186,108 Q 208,107 228,116 L 228,123 Q 207,114 185,115 Q 147,125 108,141 Z" fill="#47C44A" opacity="0.7" />
+
+    <!-- Front hill + sunlit ridge -->
+    <path d="M 28,132 Q 86,126 146,158 Q 188,180 228,174 L 228,228 L 28,228 Z" fill="url(#frontHill)" />
+    <path d="M 28,132 Q 86,126 146,158 Q 188,180 228,174 L 228,182 Q 186,188 144,166 Q 85,135 28,141 Z" fill="#58D050" />
+    <path d="M 28,194 Q 112,184 228,208 L 228,228 L 28,228 Z" fill="#145E1C" opacity="0.48" />
+  </g>
+</svg>
