@@ -61,6 +61,15 @@ body {
   max-height: 100%;
 }
 
+.win2k-window.is-custom-pos {
+  inset: auto;
+  margin: 0;
+}
+
+.win2k-window.is-custom-size {
+  height: auto;
+}
+
 .win2k-window.is-maximized {
   inset: 0;
   margin: 0;
@@ -73,6 +82,91 @@ body {
   display: none;
 }
 
+.win2k-window.is-maximized .win-resize-handle {
+  display: none;
+}
+
+.win-resize-handle {
+  position: absolute;
+  z-index: 35;
+  touch-action: none;
+  background: transparent;
+}
+
+.win-resize-handle.is-n {
+  top: -2px;
+  left: 7px;
+  right: 7px;
+  height: 5px;
+  cursor: ns-resize;
+}
+
+.win-resize-handle.is-s {
+  bottom: -2px;
+  left: 7px;
+  right: 7px;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+.win-resize-handle.is-w {
+  left: -2px;
+  top: 7px;
+  bottom: 7px;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.win-resize-handle.is-e {
+  right: -2px;
+  top: 7px;
+  bottom: 7px;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.win-resize-handle.is-nw {
+  top: -2px;
+  left: -2px;
+  width: 7px;
+  height: 7px;
+  z-index: 36;
+  cursor: nwse-resize;
+}
+
+.win-resize-handle.is-ne {
+  top: -2px;
+  right: -2px;
+  width: 7px;
+  height: 7px;
+  z-index: 36;
+  cursor: nesw-resize;
+}
+
+.win-resize-handle.is-sw {
+  bottom: -2px;
+  left: -2px;
+  width: 9px;
+  height: 9px;
+  z-index: 36;
+  cursor: nesw-resize;
+}
+
+.win-resize-handle.is-se {
+  bottom: -2px;
+  right: -2px;
+  width: 9px;
+  height: 9px;
+  z-index: 36;
+  cursor: nwse-resize;
+}
+
+body.is-window-interacting,
+body.is-window-interacting * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
 .title-bar {
   height: 20px;
   background: linear-gradient(90deg, #0a246a 0%, #a6caf0 100%);
@@ -83,6 +177,7 @@ body {
   padding: 0 3px;
   gap: 4px;
   flex-shrink: 0;
+  touch-action: none;
 }
 
 .title-bar.is-inactive {
@@ -251,7 +346,8 @@ body {
   overflow: hidden;
 }
 
-.win2k-window.is-maximized .client-area {
+.win2k-window.is-maximized .client-area,
+.win2k-window.is-custom-size .client-area {
   width: 100%;
   height: auto;
   flex: 1 1 auto;
@@ -897,6 +993,10 @@ body {
 }
 
 @media (max-width: 615px) {
+  .win-resize-handle {
+    display: none;
+  }
+
   .win2k-window:not(.lang-window) {
     inset: 0;
     margin: 0;

@@ -11,9 +11,12 @@
     minimizeWindow,
     openAboutOverlay,
     selectTaskbarWindow,
+    setWindowBounds,
     toggleMaximizeWindow,
     type DesktopState,
+    type DesktopWindowState,
   } from '../core/desktop';
+  import type { WindowBounds } from '../core/storage';
   import { m } from '../paraglide/messages';
   import AboutApp from './components/AboutApp.svelte';
   import LanguageApp from './components/LanguageApp.svelte';
@@ -73,6 +76,26 @@
       };
     }),
   );
+
+  function getWindowBounds(
+    win: DesktopWindowState | undefined,
+  ): WindowBounds | undefined {
+    if (!win || win.x === undefined || win.y === undefined) {
+      return undefined;
+    }
+    return {
+      x: win.x,
+      y: win.y,
+      ...(win.width !== undefined && win.height !== undefined
+        ? { width: win.width, height: win.height }
+        : {}),
+    };
+  }
+
+  function handleCommitWindowBounds(id: string, bounds: WindowBounds): void {
+    desktop = setWindowBounds(desktop, id, bounds);
+    persistDesktopPrefs(desktop);
+  }
 
   function persistDesktopPrefs(next: DesktopState): void {
     const activeGame =
@@ -175,6 +198,7 @@
         focused={desktop.focusedId === 'solitaire'}
         minimized={solitaireWin.minimized}
         maximized={solitaireWin.maximized}
+        bounds={getWindowBounds(solitaireWin)}
         zIndex={getWindowZIndex(desktop, 'solitaire')}
         aboutOpen={desktop.aboutOpen}
         onFocus={() => {
@@ -189,6 +213,7 @@
           desktop = toggleMaximizeWindow(desktop, 'solitaire');
           persistDesktopPrefs(desktop);
         }}
+        onCommitBounds={(b) => handleCommitWindowBounds('solitaire', b)}
         onClose={() => {
           desktop = closeWindow(desktop, 'solitaire');
         }}
@@ -200,6 +225,7 @@
         focused={desktop.focusedId === 'minesweeper'}
         minimized={minesweeperWin.minimized}
         maximized={minesweeperWin.maximized}
+        bounds={getWindowBounds(minesweeperWin)}
         zIndex={getWindowZIndex(desktop, 'minesweeper')}
         aboutOpen={desktop.aboutOpen}
         onFocus={() => {
@@ -214,6 +240,7 @@
           desktop = toggleMaximizeWindow(desktop, 'minesweeper');
           persistDesktopPrefs(desktop);
         }}
+        onCommitBounds={(b) => handleCommitWindowBounds('minesweeper', b)}
         onClose={() => {
           desktop = closeWindow(desktop, 'minesweeper');
         }}
@@ -235,6 +262,7 @@
         focused={desktop.focusedId === 'flowerfield'}
         minimized={flowerfieldWin.minimized}
         maximized={flowerfieldWin.maximized}
+        bounds={getWindowBounds(flowerfieldWin)}
         zIndex={getWindowZIndex(desktop, 'flowerfield')}
         aboutOpen={desktop.aboutOpen}
         onFocus={() => {
@@ -249,6 +277,7 @@
           desktop = toggleMaximizeWindow(desktop, 'flowerfield');
           persistDesktopPrefs(desktop);
         }}
+        onCommitBounds={(b) => handleCommitWindowBounds('flowerfield', b)}
         onClose={() => {
           desktop = closeWindow(desktop, 'flowerfield');
         }}
@@ -260,6 +289,7 @@
         focused={desktop.focusedId === 'freecell'}
         minimized={freecellWin.minimized}
         maximized={freecellWin.maximized}
+        bounds={getWindowBounds(freecellWin)}
         zIndex={getWindowZIndex(desktop, 'freecell')}
         aboutOpen={desktop.aboutOpen}
         onFocus={() => {
@@ -274,6 +304,7 @@
           desktop = toggleMaximizeWindow(desktop, 'freecell');
           persistDesktopPrefs(desktop);
         }}
+        onCommitBounds={(b) => handleCommitWindowBounds('freecell', b)}
         onClose={() => {
           desktop = closeWindow(desktop, 'freecell');
         }}
@@ -285,6 +316,7 @@
         focused={desktop.focusedId === 'hearts'}
         minimized={heartsWin.minimized}
         maximized={heartsWin.maximized}
+        bounds={getWindowBounds(heartsWin)}
         zIndex={getWindowZIndex(desktop, 'hearts')}
         aboutOpen={desktop.aboutOpen}
         onFocus={() => {
@@ -299,6 +331,7 @@
           desktop = toggleMaximizeWindow(desktop, 'hearts');
           persistDesktopPrefs(desktop);
         }}
+        onCommitBounds={(b) => handleCommitWindowBounds('hearts', b)}
         onClose={() => {
           desktop = closeWindow(desktop, 'hearts');
         }}
@@ -310,6 +343,7 @@
         focused={desktop.focusedId === 'spider'}
         minimized={spiderWin.minimized}
         maximized={spiderWin.maximized}
+        bounds={getWindowBounds(spiderWin)}
         zIndex={getWindowZIndex(desktop, 'spider')}
         aboutOpen={desktop.aboutOpen}
         onFocus={() => {
@@ -324,6 +358,7 @@
           desktop = toggleMaximizeWindow(desktop, 'spider');
           persistDesktopPrefs(desktop);
         }}
+        onCommitBounds={(b) => handleCommitWindowBounds('spider', b)}
         onClose={() => {
           desktop = closeWindow(desktop, 'spider');
         }}
@@ -333,6 +368,7 @@
     {#if langWin?.open && !langWin.minimized}
       <LanguageApp
         focused={desktop.focusedId === LANGUAGE_WINDOW_ID}
+        bounds={getWindowBounds(langWin)}
         zIndex={getWindowZIndex(desktop, LANGUAGE_WINDOW_ID)}
         onFocus={() => {
           startMenuOpen = false;
@@ -341,6 +377,7 @@
         onMinimize={() => {
           desktop = minimizeWindow(desktop, LANGUAGE_WINDOW_ID);
         }}
+        onCommitBounds={(b) => handleCommitWindowBounds(LANGUAGE_WINDOW_ID, b)}
         onClose={() => {
           desktop = closeWindow(desktop, LANGUAGE_WINDOW_ID);
         }}

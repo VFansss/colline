@@ -12,6 +12,7 @@ import {
   minimizeWindow,
   openAboutOverlay,
   selectTaskbarWindow,
+  setWindowBounds,
   toggleAboutOverlay,
   toggleMaximizeWindow,
 } from '../index';
@@ -161,5 +162,67 @@ describe('Desktop windowManager', () => {
     expect(getWindowZIndex(state, 'minesweeper')).toBeGreaterThan(
       getWindowZIndex(state, 'solitaire'),
     );
+  });
+
+  it('sets, restores, and preserves window bounds across maximize, minimize, and close/reopen', () => {
+    let state = createDesktopState(['solitaire', 'minesweeper'], {
+      version: 1,
+      locale: 'it',
+      activeGame: 'solitaire',
+      windowPrefs: {
+        solitaire: { maximized: false, x: 42, y: 18, width: 640, height: 460 },
+        language: { maximized: false, x: 300, y: 140 },
+      },
+    });
+
+    expect(state.windows.solitaire).toMatchObject({
+      x: 42,
+      y: 18,
+      width: 640,
+      height: 460,
+    });
+    expect(state.windows.language).toMatchObject({
+      x: 300,
+      y: 140,
+    });
+
+    state = setWindowBounds(state, 'minesweeper', {
+      x: 520.6,
+      y: 35.4,
+      width: 320.2,
+      height: 360.8,
+    });
+    expect(state.windows.minesweeper).toMatchObject({
+      x: 521,
+      y: 35,
+      width: 320,
+      height: 361,
+    });
+
+    // Moving without passing width/height preserves existing custom dimensions
+    state = setWindowBounds(state, 'solitaire', { x: 80, y: 24 });
+    expect(state.windows.solitaire).toMatchObject({
+      x: 80,
+      y: 24,
+      width: 640,
+      height: 460,
+    });
+
+    state = toggleMaximizeWindow(state, 'solitaire');
+    state = minimizeWindow(state, 'solitaire');
+    state = closeWindow(state, 'solitaire');
+    state = launchWindow(state, 'solitaire');
+
+    expect(extractWindowPrefs(state)).toEqual({
+      language: { maximized: false, x: 300, y: 140 },
+      solitaire: { maximized: true, x: 80, y: 24, width: 640, height: 460 },
+      minesweeper: {
+        maximized: false,
+        x: 521,
+        y: 35,
+        width: 320,
+        height: 361,
+      },
+    });
   });
 });

@@ -8,9 +8,12 @@
   background-color: #007f00;
 }
 
-.hearts-window.is-maximized .client-area {
+.hearts-window.is-maximized .client-area,
+.hearts-window.is-custom-size .client-area {
   width: 100%;
   height: auto;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .hearts-playfield-wrap {

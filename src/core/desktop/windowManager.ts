@@ -1,4 +1,4 @@
-import type { GlobalUiSettings, WindowPref } from '../storage';
+import type { GlobalUiSettings, WindowBounds, WindowPref } from '../storage';
 
 export const LANGUAGE_WINDOW_ID = 'language';
 
@@ -7,6 +7,10 @@ export interface DesktopWindowState {
   readonly open: boolean;
   readonly minimized: boolean;
   readonly maximized: boolean;
+  readonly x?: number;
+  readonly y?: number;
+  readonly width?: number;
+  readonly height?: number;
 }
 
 export interface DesktopState {
@@ -58,6 +62,22 @@ function patchWindow(
   };
 }
 
+function buildPrefFields(
+  pref: Pick<WindowPref, 'x' | 'y' | 'width' | 'height'> | undefined,
+): Partial<Pick<DesktopWindowState, 'x' | 'y' | 'width' | 'height'>> {
+  if (!pref) {
+    return {};
+  }
+  return {
+    ...(pref.x !== undefined && pref.y !== undefined
+      ? { x: Math.round(pref.x), y: Math.round(pref.y) }
+      : {}),
+    ...(pref.width !== undefined && pref.height !== undefined
+      ? { width: Math.round(pref.width), height: Math.round(pref.height) }
+      : {}),
+  };
+}
+
 export function createDesktopState(
   gameIds: readonly string[],
   globalSettings: GlobalUiSettings,
@@ -69,19 +89,23 @@ export function createDesktopState(
 
   const windows: Record<string, DesktopWindowState> = {};
 
+  const langPref = globalSettings.windowPrefs[LANGUAGE_WINDOW_ID];
   windows[LANGUAGE_WINDOW_ID] = {
     id: LANGUAGE_WINDOW_ID,
     open: false,
     minimized: false,
-    maximized: globalSettings.windowPrefs[LANGUAGE_WINDOW_ID]?.maximized ?? false,
+    maximized: langPref?.maximized ?? false,
+    ...buildPrefFields(langPref),
   };
 
   for (const gameId of gameIds) {
+    const gamePref = globalSettings.windowPrefs[gameId];
     windows[gameId] = {
       id: gameId,
       open: gameId === initialGameId,
       minimized: false,
-      maximized: globalSettings.windowPrefs[gameId]?.maximized ?? false,
+      maximized: gamePref?.maximized ?? false,
+      ...buildPrefFields(gamePref),
     };
   }
 
@@ -252,12 +276,40 @@ export function getWindowZIndex(
   return idx === -1 ? base : base + idx;
 }
 
+export function setWindowBounds(
+  state: DesktopState,
+  id: string,
+  bounds: WindowBounds,
+): DesktopState {
+  const win = state.windows[id];
+  if (!win) {
+    return state;
+  }
+  const hasSize = bounds.width !== undefined && bounds.height !== undefined;
+  return {
+    ...state,
+    windows: patchWindow(state.windows, id, {
+      x: Math.round(bounds.x),
+      y: Math.round(bounds.y),
+      ...(hasSize
+        ? {
+            width: Math.round(bounds.width!),
+            height: Math.round(bounds.height!),
+          }
+        : {}),
+    }),
+  };
+}
+
 export function extractWindowPrefs(
   state: DesktopState,
 ): Record<string, WindowPref> {
   const prefs: Record<string, WindowPref> = {};
   for (const [id, win] of Object.entries(state.windows)) {
-    prefs[id] = { maximized: win.maximized };
+    prefs[id] = {
+      maximized: win.maximized,
+      ...buildPrefFields(win),
+    };
   }
   return prefs;
 }

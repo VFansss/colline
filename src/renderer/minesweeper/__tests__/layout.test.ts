@@ -104,5 +104,19 @@ describe('minesweeper layout geometry', () => {
       cssH: 414,
       scale: 2,
     });
+
+    // Continuous upscale during manual window resize fills fractional sizes smoothly
+    const resizedBeginner = computeDisplaySize(164, 207, 300, 400, true, true);
+    expect(resizedBeginner.cssW).toBe(300);
+    expect(resizedBeginner.cssH).toBe(378);
+    expect(resizedBeginner.scale).toBeGreaterThan(1.8);
+    expect(resizedBeginner.scale).toBeLessThan(2);
+
+    const resizedExpert = computeDisplaySize(500, 319, 750, 500, true, true);
+    expect(resizedExpert).toEqual({
+      cssW: 750,
+      cssH: 478,
+      scale: 1.5,
+    });
   });
 });

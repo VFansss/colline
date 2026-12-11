@@ -14,12 +14,14 @@
     type MinesweeperSettings,
     type PresetDifficulty,
   } from '../../core/minesweeper';
+  import type { WindowBounds } from '../../core/storage';
   import { m } from '../../paraglide/messages';
   import {
     MinesweeperRenderer,
     type MinesweeperThemeId,
     type TouchActionMode,
   } from '../../renderer/minesweeper';
+  import { createWindowFrame } from '../desktop/windowFrame';
   import { getActiveLocale } from '../i18n/locale.svelte';
   import { GLOBAL_SETTINGS_NAME, appSettingsStore } from '../storage';
   import MinesweeperBestTimesDialog from './MinesweeperBestTimesDialog.svelte';
@@ -38,11 +40,13 @@
     focused: boolean;
     minimized: boolean;
     maximized: boolean;
+    bounds?: WindowBounds | undefined;
     zIndex: number;
     aboutOpen: boolean;
     onFocus: () => void;
     onMinimize: () => void;
     onToggleMaximize: () => void;
+    onCommitBounds?: (bounds: WindowBounds) => void;
     onClose: () => void;
     gameId?: string;
     theme?: MinesweeperThemeId;
@@ -62,11 +66,13 @@
     focused,
     minimized,
     maximized,
+    bounds,
     zIndex,
     aboutOpen,
     onFocus,
     onMinimize,
     onToggleMaximize,
+    onCommitBounds,
     onClose,
     gameId = 'minesweeper',
     theme = 'mines',
@@ -105,6 +111,7 @@
   let touchMode = $state<TouchActionMode>('dig');
 
   let windowEl: HTMLDivElement | null = null;
+  let playfieldEl: HTMLElement | null = null;
   let touchBarEl: HTMLDivElement | null = null;
   let renderer: MinesweeperRenderer | null = null;
 
@@ -143,11 +150,26 @@
     if (stageRect.width <= 0 || stageRect.height <= 0) {
       return;
     }
+    if (
+      windowEl.classList.contains('is-custom-size') &&
+      !maximized &&
+      stageRect.width > 615 &&
+      playfieldEl
+    ) {
+      const pfRect = playfieldEl.getBoundingClientRect();
+      if (pfRect.width <= 0 || pfRect.height <= 0) {
+        return;
+      }
+      const availW = Math.max(64, Math.floor(pfRect.width) - 6);
+      const availH = Math.max(64, Math.floor(pfRect.height) - 6);
+      renderer.syncDisplaySize(availW, availH, true, true);
+      return;
+    }
     const touchBarH = touchBarEl ? touchBarEl.offsetHeight : 0;
     const availW = Math.max(120, Math.floor(stageRect.width) - 10);
     const availH = Math.max(120, Math.floor(stageRect.height) - 48 - touchBarH);
     const allowUpscale = maximized || stageRect.width <= 615;
-    renderer.syncDisplaySize(availW, availH, allowUpscale);
+    renderer.syncDisplaySize(availW, availH, allowUpscale, false);
   }
 
   const attachWindow: Attachment<HTMLDivElement> = (el) => {
@@ -158,6 +180,19 @@
       }
     };
   };
+
+  const { attachFrame, syncFrame } = createWindowFrame({
+    resizable: true,
+    minWidth: 180,
+    minHeight: 220,
+    mobileBreakpoint: 615,
+    isMaximized: () => maximized,
+    getBounds: () => bounds,
+    onFocus: () => onFocus(),
+    onToggleMaximize: () => onToggleMaximize(),
+    onCommitBounds: (b) => onCommitBounds?.(b),
+    onGeometryApplied: () => syncCanvasSize(),
+  });
 
   const attachTouchBar: Attachment<HTMLDivElement> = (el) => {
     touchBarEl = el;
@@ -199,19 +234,26 @@
       },
     );
     renderer = r;
+    playfieldEl = canvasEl.parentElement;
     r.setTouchMode(untrack(() => touchMode));
     syncCanvasSize();
 
-    const stage = windowEl?.parentElement ?? canvasEl.parentElement;
+    const stage = windowEl?.parentElement ?? playfieldEl;
     const observer = new ResizeObserver(() => {
       syncCanvasSize();
     });
     if (stage) {
       observer.observe(stage);
     }
+    if (playfieldEl && playfieldEl !== stage) {
+      observer.observe(playfieldEl);
+    }
 
     return () => {
       observer.disconnect();
+      if (playfieldEl === canvasEl.parentElement) {
+        playfieldEl = null;
+      }
       r.destroy();
       if (renderer === r) {
         renderer = null;
@@ -226,6 +268,7 @@
   const syncLayoutAttachment: Attachment<HTMLCanvasElement> = () => {
     if (!minimized) {
       void maximized;
+      void bounds;
       void hud.rows;
       void hud.cols;
       syncCanvasSize();
@@ -388,6 +431,8 @@
 
 <div
   {@attach attachWindow}
+  {@attach attachFrame}
+  {@attach syncFrame}
   {@attach timerActive && attachTimer}
   class={[
     'win2k-window',

@@ -10,6 +10,7 @@
     type SpiderHudSnapshot,
     type SpiderOptions,
   } from '../../core/spider';
+  import type { WindowBounds } from '../../core/storage';
   import { m } from '../../paraglide/messages';
   import { loadCardsDllFromBuffer } from '../../pe';
   import {
@@ -23,6 +24,7 @@
     SpiderRenderer,
   } from '../../renderer/spider';
   import DeckDialog from '../components/DeckDialog.svelte';
+  import { createWindowFrame } from '../desktop/windowFrame';
   import { getActiveLocale } from '../i18n/locale.svelte';
   import SpiderAlertDialog from './SpiderAlertDialog.svelte';
   import SpiderDifficultyDialog from './SpiderDifficultyDialog.svelte';
@@ -51,11 +53,13 @@
     focused: boolean;
     minimized: boolean;
     maximized: boolean;
+    bounds?: WindowBounds | undefined;
     zIndex: number;
     aboutOpen: boolean;
     onFocus: () => void;
     onMinimize: () => void;
     onToggleMaximize: () => void;
+    onCommitBounds?: (bounds: WindowBounds) => void;
     onClose: () => void;
   }
 
@@ -63,11 +67,13 @@
     focused,
     minimized,
     maximized,
+    bounds,
     zIndex,
     aboutOpen,
     onFocus,
     onMinimize,
     onToggleMaximize,
+    onCommitBounds,
     onClose,
   }: Props = $props();
 
@@ -132,6 +138,18 @@
       }
     };
   };
+
+  const { attachFrame, syncFrame } = createWindowFrame({
+    resizable: true,
+    minWidth: 480,
+    minHeight: 360,
+    mobileBreakpoint: 820,
+    isMaximized: () => maximized,
+    getBounds: () => bounds,
+    onFocus: () => onFocus(),
+    onToggleMaximize: () => onToggleMaximize(),
+    onCommitBounds: (b) => onCommitBounds?.(b),
+  });
 
   const mountCanvas: Attachment<HTMLCanvasElement> = (canvasEl) => {
     const r = new SpiderRenderer(
@@ -450,6 +468,8 @@
 
 <div
   {@attach attachWindow}
+  {@attach attachFrame}
+  {@attach syncFrame}
   class={[
     'win2k-window',
     'spider-window',

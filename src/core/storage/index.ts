@@ -3,6 +3,7 @@ export type {
   SolitaireSettings,
   StorageLike,
   SupportedLocale,
+  WindowBounds,
   WindowPref,
 } from './types';
 export {
