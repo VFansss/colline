@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
+  import { m } from '../../paraglide/messages';
   import { BACK_ORDER, type CardAtlas } from '../../renderer/solitaire';
 
   interface Props {
@@ -22,7 +24,7 @@
     onResetDefaultAtlas,
   }: Props = $props();
 
-  let draftBackId = $derived<number>(selectedBackId);
+  let draftBackId = $state<number>(untrack(() => selectedBackId));
 
   function paintBack(backId: number): Attachment<HTMLCanvasElement> {
     return (node) => {
@@ -58,11 +60,11 @@
     aria-labelledby="deck-title"
   >
     <div class="dialog-title">
-      <span id="deck-title">Mazzo</span>
+      <span id="deck-title">{m.deck_title()}</span>
       <button
         type="button"
         class="win-ctrl-btn"
-        aria-label="Chiudi"
+        aria-label={m.win_close()}
         onclick={onCancel}
       >
         ×
@@ -70,12 +72,12 @@
     </div>
 
     <div class="dialog-body">
-      <div class="deck-grid" role="radiogroup" aria-label="Seleziona dorso">
+      <div class="deck-grid" role="radiogroup" aria-label={m.deck_select_aria()}>
         {#each BACK_ORDER as backId (backId)}
           <button
             type="button"
             class={['deck-thumb-btn', { 'is-selected': draftBackId === backId }]}
-            aria-label={`Dorso ${backId}`}
+            aria-label={m.deck_back_aria({ id: String(backId) })}
             aria-pressed={draftBackId === backId}
             onclick={() => {
               draftBackId = backId;
@@ -94,7 +96,7 @@
 
       <div class="byor-footer">
         <label class="win2k-btn file-label-btn">
-          <span>Carica cards.dll...</span>
+          <span>{m.deck_load_dll()}</span>
           <input
             type="file"
             class="hidden-file-input"
@@ -109,7 +111,7 @@
             class="win2k-btn"
             onclick={onResetDefaultAtlas}
           >
-            Ripristina predefinito
+            {m.deck_restore_default()}
           </button>
         {/if}
       </div>
@@ -124,10 +126,10 @@
           class="win2k-btn is-default"
           onclick={() => onConfirm(draftBackId)}
         >
-          OK
+          {m.btn_ok()}
         </button>
         <button type="button" class="win2k-btn" onclick={onCancel}>
-          Annulla
+          {m.btn_cancel()}
         </button>
       </div>
     </div>

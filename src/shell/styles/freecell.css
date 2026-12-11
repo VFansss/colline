@@ -1,0 +1,194 @@
+.win2k-window.freecell-window {
+  width: 632px;
+}
+
+.win2k-window.freecell-window.is-maximized {
+  width: 100%;
+  height: 100%;
+}
+
+.freecell-window .freecell-client-area {
+  width: 624px;
+  height: 438px;
+  background-color: #007f00;
+}
+
+.win2k-window.freecell-window.is-maximized .freecell-client-area {
+  width: 100%;
+  height: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.freecell-window .playfield-wrap {
+  background-color: #007f00;
+}
+
+.freecell-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: none;
+}
+
+.freecell-window .menu-dropdown {
+  min-width: 196px;
+}
+
+.fc-select-body {
+  min-width: 224px;
+  text-align: center;
+}
+
+.fc-select-prompt {
+  margin: 0 0 8px;
+  line-height: 1.35;
+}
+
+.fc-select-input {
+  width: 96px;
+  height: 22px;
+  padding: 2px 4px;
+  border-top: 1px solid #404040;
+  border-left: 1px solid #404040;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #808080;
+  background-color: #ffffff;
+  color: #000000;
+  font-family: inherit;
+  font-size: 11px;
+  text-align: center;
+}
+
+.fc-error-text {
+  margin: 6px 0 0;
+  color: #a00000;
+  font-size: 11px;
+}
+
+.fc-stats-body {
+  min-width: 224px;
+}
+
+.fc-stats-section + .fc-stats-section {
+  margin-top: 10px;
+}
+
+.fc-stats-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.fc-stats-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: 1px 18px 1px 22px;
+  gap: 16px;
+}
+
+.fc-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 268px;
+}
+
+.fc-options-layout {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.fc-options-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fc-msg-body {
+  min-width: 236px;
+  max-width: 340px;
+}
+
+.fc-msg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.fc-msg-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: #0a64d2;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fc-msg-text {
+  margin: 2px 0 0;
+  line-height: 1.4;
+}
+
+.fc-byor-body {
+  min-width: 264px;
+  max-width: 320px;
+}
+
+.fc-byor-desc {
+  margin: 0 0 8px;
+  line-height: 1.35;
+}
+
+.fc-byor-status {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.fc-end-checks {
+  margin-top: 8px;
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 648px) {
+  .win2k-window.freecell-window {
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    box-shadow: none;
+    padding: 1px;
+  }
+
+  .freecell-window .freecell-client-area {
+    width: 100%;
+    height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .freecell-canvas {
+    image-rendering: auto;
+  }
+
+  .fc-options-layout {
+    flex-direction: column;
+  }
+
+  .fc-options-actions {
+    flex-direction: row;
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,249 @@
+import type { GlobalUiSettings, WindowPref } from '../storage';
+
+export const LANGUAGE_WINDOW_ID = 'language';
+
+export interface DesktopWindowState {
+  readonly id: string;
+  readonly open: boolean;
+  readonly minimized: boolean;
+  readonly maximized: boolean;
+}
+
+export interface DesktopState {
+  readonly windows: Readonly<Record<string, DesktopWindowState>>;
+  readonly zOrder: readonly string[];
+  readonly focusedId: string | null;
+  readonly aboutOpen: boolean;
+}
+
+function pushToTop(zOrder: readonly string[], id: string): string[] {
+  const next = zOrder.filter((entry) => entry !== id);
+  next.push(id);
+  return next;
+}
+
+function pickTopVisible(
+  windows: Readonly<Record<string, DesktopWindowState>>,
+  zOrder: readonly string[],
+  excludeId?: string,
+): string | null {
+  for (let i = zOrder.length - 1; i >= 0; i--) {
+    const candidateId = zOrder[i];
+    if (!candidateId || candidateId === excludeId) {
+      continue;
+    }
+    const candidate = windows[candidateId];
+    if (candidate && candidate.open && !candidate.minimized) {
+      return candidateId;
+    }
+  }
+  return null;
+}
+
+function patchWindow(
+  windows: Readonly<Record<string, DesktopWindowState>>,
+  id: string,
+  patch: Partial<DesktopWindowState>,
+): Readonly<Record<string, DesktopWindowState>> {
+  const current = windows[id];
+  if (!current) {
+    return windows;
+  }
+  return {
+    ...windows,
+    [id]: {
+      ...current,
+      ...patch,
+    },
+  };
+}
+
+export function createDesktopState(
+  gameIds: readonly string[],
+  globalSettings: GlobalUiSettings,
+): DesktopState {
+  const initialGameId =
+    globalSettings.activeGame && gameIds.includes(globalSettings.activeGame)
+      ? globalSettings.activeGame
+      : (gameIds[0] ?? null);
+
+  const windows: Record<string, DesktopWindowState> = {};
+
+  windows[LANGUAGE_WINDOW_ID] = {
+    id: LANGUAGE_WINDOW_ID,
+    open: false,
+    minimized: false,
+    maximized: globalSettings.windowPrefs[LANGUAGE_WINDOW_ID]?.maximized ?? false,
+  };
+
+  for (const gameId of gameIds) {
+    windows[gameId] = {
+      id: gameId,
+      open: gameId === initialGameId,
+      minimized: false,
+      maximized: globalSettings.windowPrefs[gameId]?.maximized ?? false,
+    };
+  }
+
+  return {
+    windows,
+    zOrder: initialGameId ? [initialGameId] : [],
+    focusedId: initialGameId,
+    aboutOpen: false,
+  };
+}
+
+export function selectTaskbarWindow(
+  state: DesktopState,
+  id: string,
+): DesktopState {
+  const win = state.windows[id];
+  if (!win) {
+    return state;
+  }
+  if (!win.open) {
+    return reopenWindow(state, id);
+  }
+  if (win.minimized) {
+    return {
+      ...state,
+      windows: patchWindow(state.windows, id, { minimized: false }),
+      zOrder: pushToTop(state.zOrder, id),
+      focusedId: id,
+    };
+  }
+  if (state.focusedId === id) {
+    return minimizeWindow(state, id);
+  }
+  return focusWindow(state, id);
+}
+
+export function focusWindow(state: DesktopState, id: string): DesktopState {
+  const win = state.windows[id];
+  if (!win || !win.open || win.minimized) {
+    return state;
+  }
+  const topId = state.zOrder[state.zOrder.length - 1] ?? null;
+  if (state.focusedId === id && topId === id) {
+    return state;
+  }
+  return {
+    ...state,
+    zOrder: pushToTop(state.zOrder, id),
+    focusedId: id,
+  };
+}
+
+export function minimizeWindow(state: DesktopState, id: string): DesktopState {
+  const win = state.windows[id];
+  if (!win || !win.open || win.minimized) {
+    return state;
+  }
+  const nextWindows = patchWindow(state.windows, id, { minimized: true });
+  return {
+    ...state,
+    windows: nextWindows,
+    focusedId:
+      state.focusedId === id
+        ? pickTopVisible(nextWindows, state.zOrder, id)
+        : state.focusedId,
+  };
+}
+
+export function toggleMaximizeWindow(
+  state: DesktopState,
+  id: string,
+): DesktopState {
+  const win = state.windows[id];
+  if (!win) {
+    return state;
+  }
+  const nextWindows = patchWindow(state.windows, id, {
+    maximized: !win.maximized,
+  });
+  if (win.open && !win.minimized) {
+    return {
+      ...state,
+      windows: nextWindows,
+      zOrder: pushToTop(state.zOrder, id),
+      focusedId: id,
+    };
+  }
+  return {
+    ...state,
+    windows: nextWindows,
+  };
+}
+
+export function closeWindow(state: DesktopState, id: string): DesktopState {
+  const win = state.windows[id];
+  if (!win || !win.open) {
+    return state;
+  }
+  const nextWindows = patchWindow(state.windows, id, {
+    open: false,
+    minimized: false,
+  });
+  const nextZOrder = state.zOrder.filter((entry) => entry !== id);
+  return {
+    ...state,
+    windows: nextWindows,
+    zOrder: nextZOrder,
+    focusedId:
+      state.focusedId === id
+        ? pickTopVisible(nextWindows, nextZOrder)
+        : state.focusedId,
+  };
+}
+
+export function reopenWindow(state: DesktopState, id: string): DesktopState {
+  const win = state.windows[id];
+  if (!win) {
+    return state;
+  }
+  return {
+    ...state,
+    windows: patchWindow(state.windows, id, {
+      open: true,
+      minimized: false,
+    }),
+    zOrder: pushToTop(state.zOrder, id),
+    focusedId: id,
+  };
+}
+
+export function toggleAboutOverlay(state: DesktopState): DesktopState {
+  return {
+    ...state,
+    aboutOpen: !state.aboutOpen,
+  };
+}
+
+export function closeAboutOverlay(state: DesktopState): DesktopState {
+  if (!state.aboutOpen) {
+    return state;
+  }
+  return {
+    ...state,
+    aboutOpen: false,
+  };
+}
+
+export function getWindowZIndex(
+  state: DesktopState,
+  id: string,
+  base = 10,
+): number {
+  const idx = state.zOrder.indexOf(id);
+  return idx === -1 ? base : base + idx;
+}
+
+export function extractWindowPrefs(
+  state: DesktopState,
+): Record<string, WindowPref> {
+  const prefs: Record<string, WindowPref> = {};
+  for (const [id, win] of Object.entries(state.windows)) {
+    prefs[id] = { maximized: win.maximized };
+  }
+  return prefs;
+}

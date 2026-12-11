@@ -1,42 +1,71 @@
 <script lang="ts">
   import type { Attachment } from 'svelte/attachments';
   import {
-    DEFAULT_OPTIONS,
+    DEFAULT_SOLITAIRE_BACK_ID,
+    SOLITAIRE_BACK_IDS,
     SolitaireEngine,
     type HudSnapshot,
+    type SolitaireBackId,
     type SolitaireOptions,
-  } from '../core/solitaire';
+  } from '../../core/solitaire';
+  import { m } from '../../paraglide/messages';
+  import { loadCardsDllFromBuffer } from '../../pe';
   import {
-    DEFAULT_BACK_ID,
     SolitaireRenderer,
     createByorCardAtlas,
     createDefaultCardAtlas,
     type CardAtlas,
-  } from '../renderer/solitaire';
-  import { loadCardsDllFromBuffer } from '../pe';
-  import DeckDialog from './components/DeckDialog.svelte';
-  import OptionsDialog from './components/OptionsDialog.svelte';
-  import StatusBar from './components/StatusBar.svelte';
-  import WinDialog from './components/WinDialog.svelte';
+  } from '../../renderer/solitaire';
+  import DeckDialog from '../components/DeckDialog.svelte';
+  import OptionsDialog from '../components/OptionsDialog.svelte';
+  import StatusBar from '../components/StatusBar.svelte';
+  import WinDialog from '../components/WinDialog.svelte';
+  import { getActiveLocale } from '../i18n/locale.svelte';
+  import { drawSolitaireIcon } from '../icons';
+  import { loadSolitaireSettings, saveSolitaireSettings } from '../storage';
 
   type ActiveDialog = 'options' | 'deck' | 'win' | null;
 
-  const engine = new SolitaireEngine(DEFAULT_OPTIONS, Date.now() | 0);
+  interface Props {
+    focused: boolean;
+    minimized: boolean;
+    maximized: boolean;
+    zIndex: number;
+    aboutOpen: boolean;
+    onFocus: () => void;
+    onMinimize: () => void;
+    onToggleMaximize: () => void;
+    onClose: () => void;
+  }
+
+  let {
+    focused,
+    minimized,
+    maximized,
+    zIndex,
+    aboutOpen,
+    onFocus,
+    onMinimize,
+    onToggleMaximize,
+    onClose,
+  }: Props = $props();
+
+  const initialSettings = loadSolitaireSettings();
+  const engine = new SolitaireEngine(initialSettings.options, Date.now() | 0);
 
   let hud = $state<HudSnapshot>(engine.getHudSnapshot());
   let currentAtlas = $state.raw<CardAtlas>(createDefaultCardAtlas());
-  let selectedBackId = $state<number>(DEFAULT_BACK_ID);
+  let selectedBackId = $state<SolitaireBackId>(initialSettings.backId);
   let menuOpen = $state<boolean>(false);
   let activeDialog = $state<ActiveDialog>(null);
-  let isMaximized = $state<boolean>(false);
-  let isMinimized = $state<boolean>(false);
-  let isClosed = $state<boolean>(false);
   let isDragOverFile = $state<boolean>(false);
   let byorNotice = $state<{ text: string; isError: boolean } | null>(null);
   let byorDialogError = $state<string | null>(null);
 
   let windowEl: HTMLDivElement | null = null;
   let renderer: SolitaireRenderer | null = null;
+
+  let activeLocale = $derived(getActiveLocale());
 
   let currentOptions = $derived<SolitaireOptions>({
     drawMode: hud.drawMode,
@@ -46,28 +75,6 @@
     outlineDragging: hud.outlineDragging,
     cumulativeScore: hud.cumulativeScore,
   });
-
-  const drawTitleIcon: Attachment<HTMLCanvasElement> = (canvas) => {
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, 16, 16);
-    // Original 16x16 dual-card mini pixel icon
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(1, 2, 9, 12);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(2, 3, 7, 10);
-    ctx.fillStyle = '#FF0000';
-    ctx.fillRect(4, 5, 3, 3);
-
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(6, 4, 9, 11);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(7, 5, 7, 9);
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(10, 8, 2, 3);
-    ctx.fillRect(9, 9, 4, 2);
-  };
 
   const attachWindow: Attachment<HTMLDivElement> = (el) => {
     windowEl = el;
@@ -128,7 +135,7 @@
   };
 
   $effect(() => {
-    if (!hud.started || hud.won || isClosed || isMinimized) {
+    if (!hud.started || hud.won || minimized || aboutOpen) {
       return;
     }
     const id = window.setInterval(() => {
@@ -171,26 +178,31 @@
   function handleExit(): void {
     menuOpen = false;
     activeDialog = null;
-    isClosed = true;
-    isMinimized = false;
-  }
-
-  function handleReopen(): void {
-    isClosed = false;
-    isMinimized = false;
-    engine.deal((Date.now() | 0) >>> 0);
-    hud = engine.getHudSnapshot();
+    onClose();
   }
 
   function handleOptionsConfirm(next: SolitaireOptions): void {
     activeDialog = null;
     renderer?.applyOptions(next);
+    saveSolitaireSettings({
+      version: 1,
+      options: next,
+      backId: selectedBackId,
+    });
   }
 
   function handleDeckConfirm(backId: number): void {
-    selectedBackId = backId;
-    renderer?.setBackId(backId);
+    const validBack = (SOLITAIRE_BACK_IDS as readonly number[]).includes(backId)
+      ? (backId as SolitaireBackId)
+      : DEFAULT_SOLITAIRE_BACK_ID;
+    selectedBackId = validBack;
+    renderer?.setBackId(validBack);
     activeDialog = null;
+    saveSolitaireSettings({
+      version: 1,
+      options: currentOptions,
+      backId: validBack,
+    });
   }
 
   async function handleLoadDllFile(file: File): Promise<void> {
@@ -201,12 +213,9 @@
       currentAtlas = nextAtlas;
       renderer?.setAtlas(nextAtlas);
       byorDialogError = null;
-      showToast(
-        `Mazzo personalizzato caricato (52 carte, ${parsed.backs.size} dorsi).`,
-      );
+      showToast(m.byor_loaded({ backs: String(parsed.backs.size) }));
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : 'File cards.dll non valido.';
+      const msg = err instanceof Error ? err.message : m.byor_invalid();
       byorDialogError = msg;
       showToast(msg, true);
     }
@@ -217,7 +226,7 @@
     currentAtlas = next;
     renderer?.setAtlas(next);
     byorDialogError = null;
-    showToast('Mazzo predefinito ripristinato.');
+    showToast(m.byor_restored());
   }
 
   function handleWindowPointerDown(e: PointerEvent): void {
@@ -229,7 +238,20 @@
   }
 
   function handleKeyDown(e: KeyboardEvent): void {
-    if (isClosed) return;
+    if (!focused || minimized || aboutOpen) {
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (activeDialog) {
+        activeDialog = null;
+        return;
+      }
+      if (menuOpen) {
+        menuOpen = false;
+        return;
+      }
+      return;
+    }
     if (renderer?.interruptCascade()) {
       e.preventDefault();
       return;
@@ -237,14 +259,6 @@
     if (e.key === 'F2') {
       e.preventDefault();
       handleDeal();
-      return;
-    }
-    if (e.key === 'Escape') {
-      if (activeDialog) {
-        activeDialog = null;
-      } else if (menuOpen) {
-        menuOpen = false;
-      }
       return;
     }
     if (activeDialog) return;
@@ -257,7 +271,12 @@
       handleUndo();
       return;
     }
-    if (e.altKey && e.key.toLowerCase() === 'p') {
+    const lower = e.key.toLowerCase();
+    if (
+      e.altKey &&
+      ((activeLocale === 'it' && lower === 'p') ||
+        (activeLocale === 'en' && lower === 'g'))
+    ) {
       e.preventDefault();
       menuOpen = !menuOpen;
     }
@@ -289,175 +308,155 @@
 
 <svelte:window onkeydown={handleKeyDown} onpointerdown={handleWindowPointerDown} />
 
-<div class={['desktop-viewport', { 'is-maximized': isMaximized }]}>
-  {#if isClosed}
-    <div class="desktop-closed-card">
-      <p style="margin: 0; font-weight: 700;">Sessione di Solitario terminata.</p>
-      <button type="button" class="win2k-btn" onclick={handleReopen}>
-        Riapri Solitario
-      </button>
+<div
+  {@attach attachWindow}
+  class={['win2k-window', { 'is-maximized': maximized, 'is-minimized': minimized }]}
+  data-window-id="solitaire"
+  style:z-index={zIndex}
+  role="application"
+  aria-label={m.app_title()}
+  onpointerdown={onFocus}
+  ondragover={handleDragOver}
+  ondragleave={handleDragLeave}
+  ondrop={handleDrop}
+>
+  <header class={['title-bar', { 'is-inactive': !focused }]}>
+    <div class="title-left">
+      <canvas
+        {@attach drawSolitaireIcon}
+        class="title-icon"
+        width="16"
+        height="16"
+        aria-hidden="true"
+      ></canvas>
+      <span class="title-text">{m.app_title()}</span>
     </div>
-  {:else if isMinimized}
-    <div class="taskbar-strip">
+
+    <div class="title-controls">
       <button
         type="button"
-        class="win2k-btn"
+        class="win-ctrl-btn"
+        aria-label={m.win_minimize()}
         onclick={() => {
-          isMinimized = false;
+          menuOpen = false;
+          onMinimize();
         }}
       >
-        Solitario
+        _
+      </button>
+      <button
+        type="button"
+        class="win-ctrl-btn"
+        aria-label={maximized ? m.win_restore() : m.win_maximize()}
+        onclick={() => {
+          menuOpen = false;
+          onToggleMaximize();
+        }}
+      >
+        {maximized ? '❐' : '□'}
+      </button>
+      <button
+        type="button"
+        class="win-ctrl-btn"
+        aria-label={m.win_close()}
+        onclick={handleExit}
+      >
+        ×
       </button>
     </div>
-  {:else}
-    <div
-      {@attach attachWindow}
-      class={['win2k-window', { 'is-maximized': isMaximized }]}
-      role="application"
-      aria-label="Solitario"
-      ondragover={handleDragOver}
-      ondragleave={handleDragLeave}
-      ondrop={handleDrop}
+  </header>
+
+  <nav class="menu-bar" aria-label={m.menu_aria()}>
+    <button
+      type="button"
+      class={['menu-root-btn', { 'is-open': menuOpen }]}
+      aria-haspopup="menu"
+      aria-expanded={menuOpen}
+      onclick={() => {
+        menuOpen = !menuOpen;
+      }}
     >
-      <header class="title-bar">
-        <div class="title-left">
-          <canvas
-            {@attach drawTitleIcon}
-            class="title-icon"
-            width="16"
-            height="16"
-            aria-hidden="true"
-          ></canvas>
-          <span class="title-text">Solitario</span>
-        </div>
+      {m.menu_game()}
+    </button>
 
-        <div class="title-controls">
-          <button
-            type="button"
-            class="win-ctrl-btn"
-            aria-label="Riduci a icona"
-            onclick={() => {
-              menuOpen = false;
-              isMinimized = true;
-            }}
-          >
-            _
-          </button>
-          <button
-            type="button"
-            class="win-ctrl-btn"
-            aria-label={isMaximized ? 'Ripristina dimensione' : 'Ingrandisci'}
-            onclick={() => {
-              menuOpen = false;
-              isMaximized = !isMaximized;
-            }}
-          >
-            {isMaximized ? '❐' : '□'}
-          </button>
-          <button
-            type="button"
-            class="win-ctrl-btn"
-            aria-label="Chiudi"
-            onclick={handleExit}
-          >
-            ×
-          </button>
-        </div>
-      </header>
-
-      <nav class="menu-bar" aria-label="Menu di gioco">
+    {#if menuOpen}
+      <div class="menu-dropdown" role="menu">
         <button
           type="button"
-          class={['menu-root-btn', { 'is-open': menuOpen }]}
-          aria-haspopup="menu"
-          aria-expanded={menuOpen}
-          onclick={() => {
-            menuOpen = !menuOpen;
-          }}
+          role="menuitem"
+          class="menu-item"
+          onclick={handleDeal}
         >
-          Partita
+          <span>{m.menu_deal()}</span>
+          <span class="menu-shortcut">F2</span>
         </button>
-
-        {#if menuOpen}
-          <div class="menu-dropdown" role="menu">
-            <button
-              type="button"
-              role="menuitem"
-              class="menu-item"
-              onclick={handleDeal}
-            >
-              <span>Distribuisci</span>
-              <span class="menu-shortcut">F2</span>
-            </button>
-            <div class="menu-separator" role="separator"></div>
-            <button
-              type="button"
-              role="menuitem"
-              class="menu-item"
-              disabled={!hud.canUndo}
-              onclick={handleUndo}
-            >
-              <span>Annulla</span>
-              <span class="menu-shortcut">Ctrl+Z</span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              class="menu-item"
-              onclick={openDeck}
-            >
-              <span>Mazzo...</span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              class="menu-item"
-              onclick={openOptions}
-            >
-              <span>Opzioni...</span>
-            </button>
-            <div class="menu-separator" role="separator"></div>
-            <button
-              type="button"
-              role="menuitem"
-              class="menu-item"
-              onclick={handleExit}
-            >
-              <span>Esci</span>
-            </button>
-          </div>
-        {/if}
-      </nav>
-
-      <div class="client-area">
-        <div class="playfield-wrap">
-          <canvas {@attach mountCanvas} class="solitaire-canvas"></canvas>
-
-          {#if isDragOverFile}
-            <div class="drop-overlay">
-              Rilascia qui cards.dll per applicare le carte
-            </div>
-          {/if}
-        </div>
-
-        {#if hud.statusBar}
-          <StatusBar
-            score={hud.score}
-            timeSeconds={hud.timeSeconds}
-            scoringMode={hud.scoringMode}
-            timed={hud.timed}
-          />
-        {/if}
+        <div class="menu-separator" role="separator"></div>
+        <button
+          type="button"
+          role="menuitem"
+          class="menu-item"
+          disabled={!hud.canUndo}
+          onclick={handleUndo}
+        >
+          <span>{m.menu_undo()}</span>
+          <span class="menu-shortcut">Ctrl+Z</span>
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          class="menu-item"
+          onclick={openDeck}
+        >
+          <span>{m.menu_deck()}</span>
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          class="menu-item"
+          onclick={openOptions}
+        >
+          <span>{m.menu_options()}</span>
+        </button>
+        <div class="menu-separator" role="separator"></div>
+        <button
+          type="button"
+          role="menuitem"
+          class="menu-item"
+          onclick={handleExit}
+        >
+          <span>{m.menu_exit()}</span>
+        </button>
       </div>
+    {/if}
+  </nav>
 
-      {#if byorNotice}
-        <div class={['byor-toast', { 'is-error': byorNotice.isError }]}>
-          {byorNotice.text}
-        </div>
+  <div class="client-area">
+    <div class="playfield-wrap">
+      <canvas {@attach mountCanvas} class="solitaire-canvas"></canvas>
+
+      {#if isDragOverFile}
+        <div class="drop-overlay">{m.drop_dll_overlay()}</div>
       {/if}
     </div>
-  {/if}
 
+    {#if hud.statusBar}
+      <StatusBar
+        score={hud.score}
+        timeSeconds={hud.timeSeconds}
+        scoringMode={hud.scoringMode}
+        timed={hud.timed}
+      />
+    {/if}
+  </div>
+
+  {#if byorNotice}
+    <div class={['byor-toast', { 'is-error': byorNotice.isError }]}>
+      {byorNotice.text}
+    </div>
+  {/if}
+</div>
+
+{#if !minimized}
   {#if activeDialog === 'options'}
     <OptionsDialog
       options={currentOptions}
@@ -490,4 +489,4 @@
       }}
     />
   {/if}
-</div>
+{/if}

@@ -6,3 +6,6 @@ test-results/
 *.exe
 *.dll
 *.log
+src/paraglide/
+.impeccable/hook.cache.json
+project.inlang/cache/

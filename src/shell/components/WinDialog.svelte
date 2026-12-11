@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ScoringMode } from '../../core/solitaire';
+  import { m } from '../../paraglide/messages';
 
   interface Props {
     score: number;
@@ -36,11 +37,11 @@
     aria-labelledby="win-title"
   >
     <div class="dialog-title">
-      <span id="win-title">Solitario</span>
+      <span id="win-title">{m.app_title()}</span>
       <button
         type="button"
         class="win-ctrl-btn"
-        aria-label="Chiudi"
+        aria-label={m.win_close()}
         onclick={onClose}
       >
         ×
@@ -48,14 +49,18 @@
     </div>
 
     <div class="dialog-body" style="min-width: 220px; text-align: center;">
-      <p style="margin: 0 0 8px; font-weight: 700;">Complimenti, hai vinto!</p>
+      <p style="margin: 0 0 8px; font-weight: 700;">{m.win_congrats()}</p>
       {#if scoringMode !== 'none'}
-        <p style="margin: 0 0 4px;">Punti finali: <strong>{scoreText}</strong></p>
+        <p style="margin: 0 0 4px;">
+          {m.win_final_score()} <strong>{scoreText}</strong>
+        </p>
       {/if}
       {#if timed}
-        <p style="margin: 0 0 8px;">Tempo: <strong>{timeSeconds} s</strong></p>
+        <p style="margin: 0 0 8px;">
+          {m.win_time()} <strong>{timeSeconds} s</strong>
+        </p>
       {/if}
-      <p style="margin: 4px 0 0;">Vuoi distribuire una nuova mano?</p>
+      <p style="margin: 4px 0 0;">{m.win_deal_again()}</p>
 
       <div class="dialog-actions">
         <button
@@ -63,9 +68,11 @@
           class="win2k-btn is-default"
           onclick={onDealAgain}
         >
-          Sì
+          {m.btn_yes()}
         </button>
-        <button type="button" class="win2k-btn" onclick={onClose}>No</button>
+        <button type="button" class="win2k-btn" onclick={onClose}>
+          {m.btn_no()}
+        </button>
       </div>
     </div>
   </div>

@@ -10,10 +10,13 @@
     "build:web-standalone": "vite build --mode standalone",
     "build": "npm run build:web-site && npm run build:web-standalone",
     "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.json && tsc --noEmit",
-    "test": "vitest run"
+    "i18n:compile": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --emit-ts-declarations --strategy localStorage preferredLanguage baseLocale --is-server false",
+    "check": "npm run i18n:compile && svelte-check --tsconfig ./tsconfig.json && tsc --noEmit",
+    "test": "npm run i18n:compile && vitest run"
   },
   "devDependencies": {
+    "@inlang/paraglide-js": "^3.5.1",
+    "@inlang/plugin-message-format": "^4.6.4",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tsconfig/svelte": "^5.0.9",
     "playwright": "^1.66.0",

@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { DrawMode, ScoringMode, SolitaireOptions } from '../../core/solitaire';
+  import { m } from '../../paraglide/messages';
 
   interface Props {
     options: SolitaireOptions;
@@ -9,12 +11,12 @@
 
   let { options, onConfirm, onCancel }: Props = $props();
 
-  let drawMode = $derived<DrawMode>(options.drawMode);
-  let scoringMode = $derived<ScoringMode>(options.scoringMode);
-  let timed = $derived<boolean>(options.timed);
-  let statusBar = $derived<boolean>(options.statusBar);
-  let outlineDragging = $derived<boolean>(options.outlineDragging);
-  let cumulativeScore = $derived<boolean>(options.cumulativeScore);
+  let drawMode = $state<DrawMode>(untrack(() => options.drawMode));
+  let scoringMode = $state<ScoringMode>(untrack(() => options.scoringMode));
+  let timed = $state<boolean>(untrack(() => options.timed));
+  let statusBar = $state<boolean>(untrack(() => options.statusBar));
+  let outlineDragging = $state<boolean>(untrack(() => options.outlineDragging));
+  let cumulativeScore = $state<boolean>(untrack(() => options.cumulativeScore));
 
   function submit(e: SubmitEvent): void {
     e.preventDefault();
@@ -37,11 +39,11 @@
     aria-labelledby="options-title"
   >
     <div class="dialog-title">
-      <span id="options-title">Opzioni</span>
+      <span id="options-title">{m.opt_title()}</span>
       <button
         type="button"
         class="win-ctrl-btn"
-        aria-label="Chiudi"
+        aria-label={m.win_close()}
         onclick={onCancel}
       >
         ×
@@ -51,19 +53,19 @@
     <form class="dialog-body" onsubmit={submit}>
       <div class="options-grid">
         <fieldset class="fieldset-2k">
-          <legend>Carte</legend>
+          <legend>{m.opt_draw()}</legend>
           <label class="check-row">
             <input type="radio" name="drawMode" value={1} bind:group={drawMode} />
-            <span>Una carta</span>
+            <span>{m.opt_draw_one()}</span>
           </label>
           <label class="check-row">
             <input type="radio" name="drawMode" value={3} bind:group={drawMode} />
-            <span>Tre carte</span>
+            <span>{m.opt_draw_three()}</span>
           </label>
         </fieldset>
 
         <fieldset class="fieldset-2k">
-          <legend>Punteggio</legend>
+          <legend>{m.opt_scoring()}</legend>
           <label class="check-row">
             <input
               type="radio"
@@ -71,7 +73,7 @@
               value="standard"
               bind:group={scoringMode}
             />
-            <span>Standard</span>
+            <span>{m.opt_scoring_standard()}</span>
           </label>
           <label class="check-row">
             <input
@@ -80,7 +82,7 @@
               value="vegas"
               bind:group={scoringMode}
             />
-            <span>Vegas</span>
+            <span>{m.opt_scoring_vegas()}</span>
           </label>
           <label class="check-row">
             <input
@@ -89,7 +91,7 @@
               value="none"
               bind:group={scoringMode}
             />
-            <span>Nessuno</span>
+            <span>{m.opt_scoring_none()}</span>
           </label>
         </fieldset>
       </div>
@@ -98,17 +100,17 @@
         <div class="options-checks-col">
           <label class="check-row">
             <input type="checkbox" bind:checked={timed} />
-            <span>Partita a tempo</span>
+            <span>{m.opt_timed()}</span>
           </label>
 
           <label class="check-row">
             <input type="checkbox" bind:checked={statusBar} />
-            <span>Barra di stato</span>
+            <span>{m.opt_status_bar()}</span>
           </label>
 
           <label class="check-row">
             <input type="checkbox" bind:checked={outlineDragging} />
-            <span>Trascina contorno</span>
+            <span>{m.opt_outline_dragging()}</span>
           </label>
         </div>
 
@@ -119,15 +121,15 @@
               bind:checked={cumulativeScore}
               disabled={scoringMode !== 'vegas'}
             />
-            <span>Cumula punteggio</span>
+            <span>{m.opt_cumulative()}</span>
           </label>
         </div>
       </div>
 
       <div class="dialog-actions">
-        <button type="submit" class="win2k-btn is-default">OK</button>
+        <button type="submit" class="win2k-btn is-default">{m.btn_ok()}</button>
         <button type="button" class="win2k-btn" onclick={onCancel}>
-          Annulla
+          {m.btn_cancel()}
         </button>
       </div>
     </form>

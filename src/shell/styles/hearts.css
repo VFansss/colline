@@ -1,0 +1,239 @@
+.win2k-window.hearts-window {
+  width: 538px;
+}
+
+.hearts-window .client-area {
+  width: 530px;
+  height: 427px;
+  background-color: #007f00;
+}
+
+.hearts-window.is-maximized .client-area {
+  width: 100%;
+  height: auto;
+}
+
+.hearts-playfield-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+  background-color: #007f00;
+  overflow: hidden;
+}
+
+.hearts-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: none;
+}
+
+.hearts-action-btn {
+  position: absolute;
+  min-width: 0;
+  padding: 0 6px;
+  font-weight: 700;
+  white-space: nowrap;
+  z-index: 12;
+  box-shadow:
+    inset -1px -1px 0 #808080,
+    0 2px 4px rgba(0, 0, 0, 0.28);
+}
+
+.hearts-status-bar {
+  height: 23px;
+  flex-shrink: 0;
+  background-color: #d4d0c8;
+  border-top: 1px solid #808080;
+  box-shadow: inset 0 1px 0 #ffffff;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: Tahoma, 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  color: #000000;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.hearts-status-msg {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.hearts-status-msg.is-error {
+  color: #900000;
+  font-weight: 700;
+}
+
+.hearts-status-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.hearts-broken-pill {
+  color: #b00000;
+  font-weight: 700;
+}
+
+.hearts-menu-check {
+  display: inline-block;
+  width: 12px;
+  margin-left: -12px;
+  font-weight: 700;
+}
+
+/* Score Sheet dialog */
+.hearts-score-dialog {
+  width: 380px;
+  max-width: calc(100vw - 16px);
+}
+
+.hearts-score-scroll {
+  max-height: 210px;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #404040;
+}
+
+.hearts-score-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  text-align: right;
+}
+
+.hearts-score-table th,
+.hearts-score-table td {
+  padding: 3px 6px;
+  border-bottom: 1px solid #e6e4de;
+}
+
+.hearts-score-table th {
+  position: sticky;
+  top: 0;
+  background-color: #d4d0c8;
+  border-bottom: 1px solid #808080;
+  font-weight: 700;
+  text-align: right;
+}
+
+.hearts-score-table th:first-child,
+.hearts-score-table td:first-child {
+  text-align: left;
+}
+
+.hearts-score-table tr.hearts-score-total td {
+  background-color: #f4f2ec;
+  border-top: 1px solid #808080;
+  border-bottom: none;
+  font-weight: 700;
+}
+
+.hearts-score-empty {
+  margin: 0;
+  padding: 16px 8px;
+  text-align: center;
+  color: #505050;
+}
+
+.hearts-moon-banner {
+  margin: 8px 0 0;
+  padding: 5px 8px;
+  background-color: #ffffe1;
+  border: 1px solid #808080;
+  font-weight: 700;
+  text-align: center;
+}
+
+.hearts-winner-banner {
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  background-color: #e6f4ea;
+  border: 1px solid #2c6e3d;
+  font-weight: 700;
+  text-align: center;
+  color: #0b4619;
+}
+
+/* Options dialog */
+.hearts-options-dialog {
+  width: 448px;
+  max-width: calc(100vw - 16px);
+}
+
+.hearts-options-top {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 8px;
+}
+
+.hearts-names-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 8px;
+  align-items: center;
+}
+
+.hearts-name-input {
+  width: 100%;
+  min-width: 0;
+  height: 21px;
+  padding: 1px 4px;
+  font-family: inherit;
+  font-size: 11px;
+  background-color: #ffffff;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #404040;
+}
+
+.hearts-deck-section {
+  margin-top: 8px;
+}
+
+.hearts-deck-section .deck-grid {
+  grid-template-columns: repeat(6, 39px);
+}
+
+@media (max-width: 615px) {
+  .win2k-window.hearts-window {
+    width: 100%;
+  }
+
+  .hearts-window .client-area {
+    width: 100%;
+    height: auto;
+  }
+
+  .hearts-canvas {
+    image-rendering: auto;
+  }
+
+  .hearts-action-btn {
+    font-size: 12px;
+  }
+
+  .hearts-options-top {
+    grid-template-columns: 1fr;
+  }
+
+  .hearts-deck-section .deck-grid {
+    grid-template-columns: repeat(4, 39px);
+  }
+}
