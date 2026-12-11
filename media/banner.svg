@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-label="CollineOS — colline">
+  <title>CollineOS — colline</title>
+  <defs>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0A246A" />
+      <stop offset="0.58" stop-color="#1E5CA8" />
+      <stop offset="1" stop-color="#A6CAF0" />
+    </linearGradient>
+    <linearGradient id="tealBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#008686" />
+      <stop offset="1" stop-color="#006262" />
+    </linearGradient>
+    <radialGradient id="emblemGlow" cx="0.18" cy="0.52" r="0.34">
+      <stop offset="0" stop-color="#3890D8" stop-opacity="0.30" />
+      <stop offset="1" stop-color="#3890D8" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2374C4" />
+      <stop offset="0.52" stop-color="#3890D8" />
+      <stop offset="1" stop-color="#76C4F5" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFE040" stop-opacity="0.45" />
+      <stop offset="1" stop-color="#FFE040" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="backHill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#38BD42" />
+      <stop offset="1" stop-color="#258F2E" />
+    </linearGradient>
+    <linearGradient id="frontHill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#238F2D" />
+      <stop offset="0.6" stop-color="#1E7E28" />
+      <stop offset="1" stop-color="#145E1C" />
+    </linearGradient>
+    <clipPath id="bannerSceneClip">
+      <rect x="28" y="28" width="200" height="200" />
+    </clipPath>
+  </defs>
+
+  <!-- Outer classic 2000s desktop window frame -->
+  <rect x="0" y="0" width="1280" height="360" fill="#D4D0C8" />
+  <polygon points="0,0 1280,0 1277,3 3,3 3,357 0,360" fill="#FFFFFF" />
+  <polygon points="1280,0 1280,360 0,360 3,357 1277,357 1277,3" fill="#404040" />
+  <polygon points="3,3 1277,3 1275,5 5,5 5,355 3,357" fill="#DFDFDF" />
+  <polygon points="1277,3 1277,357 3,357 5,355 1275,355 1275,5" fill="#808080" />
+
+  <!-- Window title bar -->
+  <rect x="6" y="6" width="1268" height="34" fill="url(#titleGrad)" />
+
+  <!-- Miniature title bar emblem -->
+  <g transform="translate(14 13)">
+    <rect x="0" y="0" width="20" height="20" fill="#000000" />
+    <rect x="2" y="2" width="16" height="16" fill="#3890D8" />
+    <rect x="13" y="4" width="3" height="3" fill="#FFE040" />
+    <polygon points="2,13 9,10 18,8 18,18 2,18" fill="#2EA838" />
+    <polygon points="2,11 10,12 18,15 18,18 2,18" fill="#1E7E28" />
+    <polygon points="2,11 10,12 10,14 2,13" fill="#58D050" />
+  </g>
+
+  <text x="44" y="28" font-family="Tahoma, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" letter-spacing="0.2">colline — CollineOS</text>
+
+  <!-- Title bar window controls (_, square, X) -->
+  <g transform="translate(1196 12)">
+    <!-- Minimize -->
+    <rect x="0" y="0" width="22" height="20" fill="#D4D0C8" />
+    <polygon points="0,0 22,0 20,2 2,2 2,18 0,20" fill="#FFFFFF" />
+    <polygon points="22,0 22,20 0,20 2,18 20,18 20,2" fill="#404040" />
+    <rect x="6" y="14" width="9" height="2" fill="#000000" />
+
+    <!-- Maximize -->
+    <rect x="25" y="0" width="22" height="20" fill="#D4D0C8" />
+    <polygon points="25,0 47,0 45,2 27,2 27,18 25,20" fill="#FFFFFF" />
+    <polygon points="47,0 47,20 25,20 27,18 45,18 45,2" fill="#404040" />
+    <rect x="30" y="4" width="12" height="11" fill="none" stroke="#000000" stroke-width="1.6" />
+    <rect x="30" y="4" width="12" height="3" fill="#000000" />
+
+    <!-- Close -->
+    <rect x="52" y="0" width="22" height="20" fill="#D4D0C8" />
+    <polygon points="52,0 74,0 72,2 54,2 54,18 52,20" fill="#FFFFFF" />
+    <polygon points="74,0 74,20 52,20 54,18 72,18 72,2" fill="#404040" />
+    <line x1="58" y1="5" x2="68" y2="15" stroke="#000000" stroke-width="2" />
+    <line x1="68" y1="5" x2="58" y2="15" stroke="#000000" stroke-width="2" />
+  </g>
+
+  <!-- Interior teal desktop stage -->
+  <rect x="6" y="44" width="1268" height="310" fill="url(#tealBg)" />
+  <rect x="6" y="44" width="1268" height="310" fill="url(#emblemGlow)" />
+
+  <!-- Sunken 1px stage perimeter -->
+  <polygon points="6,44 1274,44 1273,45 7,45 7,353 6,354" fill="#808080" />
+  <polygon points="1274,44 1274,354 6,354 7,353 1273,353 1273,45" fill="#DFDFDF" />
+
+  <!-- Left CollineOS emblem with crisp drop shadow -->
+  <rect x="115" y="95" width="200" height="200" rx="6" fill="#000000" opacity="0.32" />
+  <g transform="translate(106 86) scale(0.84375)">
+    <rect x="10" y="10" width="236" height="236" rx="6" fill="#000000" />
+    <rect x="14" y="14" width="228" height="228" fill="#D4D0C8" />
+    <polygon points="14,14 242,14 238,18 18,18 18,238 14,242" fill="#FFFFFF" />
+    <polygon points="242,14 242,242 14,242 18,238 238,238 238,18" fill="#404040" />
+    <polygon points="18,18 238,18 235,21 21,21 21,235 18,238" fill="#DFDFDF" />
+    <polygon points="238,18 238,238 18,238 21,235 235,235 235,21" fill="#808080" />
+    <polygon points="26,26 230,26 228,28 28,28 28,228 26,230" fill="#404040" />
+    <polygon points="230,26 230,230 26,230 28,228 228,228 228,28" fill="#FFFFFF" />
+    <g clip-path="url(#bannerSceneClip)">
+      <rect x="28" y="28" width="200" height="200" fill="url(#sky)" />
+      <g fill="#EAF6FF" opacity="0.86">
+        <rect x="48" y="68" width="64" height="12" rx="6" />
+        <circle cx="66" cy="67" r="11" />
+        <circle cx="88" cy="64" r="13" />
+        <circle cx="104" cy="70" r="8" />
+      </g>
+      <circle cx="176" cy="74" r="36" fill="url(#sunGlow)" />
+      <circle cx="176" cy="74" r="20" fill="#FFE040" />
+      <circle cx="176" cy="74" r="11" fill="#FFF394" />
+      <path d="M 28,154 Q 94,142 148,118 Q 190,101 228,116 L 228,228 L 28,228 Z" fill="url(#backHill)" />
+      <path d="M 102,136 Q 146,118 186,108 Q 208,107 228,116 L 228,123 Q 207,114 185,115 Q 147,125 108,141 Z" fill="#47C44A" opacity="0.7" />
+      <path d="M 28,132 Q 86,126 146,158 Q 188,180 228,174 L 228,228 L 28,228 Z" fill="url(#frontHill)" />
+      <path d="M 28,132 Q 86,126 146,158 Q 188,180 228,174 L 228,182 Q 186,188 144,166 Q 85,135 28,141 Z" fill="#58D050" />
+      <path d="M 28,194 Q 112,184 228,208 L 228,228 L 28,228 Z" fill="#145E1C" opacity="0.48" />
+    </g>
+  </g>
+
+  <!-- Right wordmark & subtitle -->
+  <g font-family="Tahoma, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+    <text x="380" y="180" font-size="88" font-weight="800" fill="#003B3B" letter-spacing="-1">Colline<tspan font-weight="400">OS</tspan></text>
+    <text x="378" y="178" font-size="88" font-weight="800" fill="#FFFFFF" letter-spacing="-1">Colline<tspan font-weight="400" fill="#D8E8FF">OS</tspan></text>
+
+    <!-- 4-swatch CollineOS accent bar -->
+    <rect x="380" y="204" width="72" height="9" rx="2" fill="#3890D8" />
+    <rect x="460" y="204" width="72" height="9" rx="2" fill="#FFE040" />
+    <rect x="540" y="204" width="72" height="9" rx="2" fill="#2EA838" />
+    <rect x="620" y="204" width="72" height="9" rx="2" fill="#D4D0C8" />
+
+    <text x="380" y="252" font-size="22" font-weight="600" fill="#EFF9F9">Open-source 2000s-style web desktop with six classic card &amp; board games</text>
+    <text x="380" y="294" font-size="17" font-weight="500" fill="#B8E4E4">Solitaire  ·  Minesweeper  ·  Flower Field  ·  FreeCell  ·  Hearts  ·  Spider</text>
+  </g>
+</svg>
