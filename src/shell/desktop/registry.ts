@@ -1,8 +1,9 @@
 import type { Attachment } from 'svelte/attachments';
 import { m } from '../../paraglide/messages';
 import { drawSolitaireIcon } from '../icons';
+import { drawSpiderIcon } from '../games/spiderIcon';
 
-export type GameId = 'solitaire';
+export type GameId = 'solitaire' | 'spider';
 
 export interface GameAppDefinition {
   readonly id: GameId;
@@ -15,6 +16,11 @@ export const GAME_REGISTRY: readonly GameAppDefinition[] = [
     id: 'solitaire',
     getTitle: () => m.app_title(),
     icon: drawSolitaireIcon,
+  },
+  {
+    id: 'spider',
+    getTitle: () => m.spider_title(),
+    icon: drawSpiderIcon,
   },
 ];
 
