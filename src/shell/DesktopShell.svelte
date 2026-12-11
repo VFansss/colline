@@ -13,10 +13,12 @@
     toggleMaximizeWindow,
     type DesktopState,
   } from '../core/desktop';
+  import { m } from '../paraglide/messages';
   import AboutApp from './components/AboutApp.svelte';
   import LanguageApp from './components/LanguageApp.svelte';
   import Taskbar, { type TaskbarGameItem } from './components/Taskbar.svelte';
   import { GAME_IDS, GAME_REGISTRY, type GameId } from './desktop/registry';
+  import { drawFlowerfieldIcon } from './games/flowerfieldIcon';
   import FreecellWindow from './games/FreecellWindow.svelte';
   import HeartsWindow from './games/HeartsWindow.svelte';
   import MinesweeperWindow from './games/MinesweeperWindow.svelte';
@@ -34,6 +36,7 @@
   let activeLocale = $derived(getActiveLocale());
   let solitaireWin = $derived(desktop.windows.solitaire);
   let minesweeperWin = $derived(desktop.windows.minesweeper);
+  let flowerfieldWin = $derived(desktop.windows.flowerfield);
   let freecellWin = $derived(desktop.windows.freecell);
   let heartsWin = $derived(desktop.windows.hearts);
   let spiderWin = $derived(desktop.windows.spider);
@@ -146,6 +149,40 @@
         }}
         onClose={() => {
           desktop = closeWindow(desktop, 'minesweeper');
+        }}
+      />
+    {/if}
+
+    {#if flowerfieldWin?.open}
+      <MinesweeperWindow
+        gameId="flowerfield"
+        theme="flowers"
+        windowTitle={m.flower_app_title()}
+        icon={drawFlowerfieldIcon}
+        styleClass="flowerfield-window"
+        customTitle={m.flower_custom_title()}
+        minesLabel={m.flower_custom_flowers()}
+        bestTimesTitle={m.flower_best_times_title()}
+        canvasAriaLabel={m.flower_canvas_aria()}
+        touchDigLabel={m.flower_touch_reveal()}
+        focused={desktop.focusedId === 'flowerfield'}
+        minimized={flowerfieldWin.minimized}
+        maximized={flowerfieldWin.maximized}
+        zIndex={getWindowZIndex(desktop, 'flowerfield')}
+        aboutOpen={desktop.aboutOpen}
+        onFocus={() => {
+          desktop = focusWindow(desktop, 'flowerfield');
+          persistDesktopPrefs(desktop);
+        }}
+        onMinimize={() => {
+          desktop = minimizeWindow(desktop, 'flowerfield');
+        }}
+        onToggleMaximize={() => {
+          desktop = toggleMaximizeWindow(desktop, 'flowerfield');
+          persistDesktopPrefs(desktop);
+        }}
+        onClose={() => {
+          desktop = closeWindow(desktop, 'flowerfield');
         }}
       />
     {/if}

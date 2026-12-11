@@ -227,5 +227,11 @@
   "spider_no_saved_toast": "No saved game found.",
   "spider_win_moves": "Moves:",
   "spider_win_high_score": "New high score!",
-  "spider_win_play_again": "Do you want to play again?"
+  "spider_win_play_again": "Do you want to play again?",
+  "flower_app_title": "Flower Field",
+  "flower_custom_title": "Custom Field",
+  "flower_custom_flowers": "Flowers:",
+  "flower_best_times_title": "Best Times",
+  "flower_touch_reveal": "Reveal",
+  "flower_canvas_aria": "Flower Field board"
 }

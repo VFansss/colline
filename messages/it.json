@@ -227,5 +227,11 @@
   "spider_no_saved_toast": "Nessuna partita salvata trovata.",
   "spider_win_moves": "Mosse:",
   "spider_win_high_score": "Nuovo punteggio massimo!",
-  "spider_win_play_again": "Vuoi giocare un'altra partita?"
+  "spider_win_play_again": "Vuoi giocare un'altra partita?",
+  "flower_app_title": "Prato fiorito",
+  "flower_custom_title": "Campo personalizzato",
+  "flower_custom_flowers": "Fiori:",
+  "flower_best_times_title": "Tempi migliori",
+  "flower_touch_reveal": "Scopri",
+  "flower_canvas_aria": "Griglia di Prato fiorito"
 }
