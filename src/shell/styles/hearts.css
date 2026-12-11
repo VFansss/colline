@@ -222,6 +222,23 @@
   grid-template-columns: repeat(6, 39px);
 }
 
+@media (min-width: 616px) {
+  .desktop-viewport.is-large-cards
+    .win2k-window.hearts-window:not(.is-maximized):not(.is-custom-size) {
+    width: min(760px, 100%);
+    height: min(590px, 100%);
+  }
+
+  .desktop-viewport.is-large-cards
+    .win2k-window.hearts-window:not(.is-maximized):not(.is-custom-size)
+    .client-area {
+    width: 100%;
+    height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
 @media (max-width: 615px) {
   .win2k-window.hearts-window {
     width: 100%;

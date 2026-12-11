@@ -34,10 +34,21 @@ export interface WindowPref {
   readonly height?: number;
 }
 
+export interface DisplaySettings {
+  readonly largeCards: boolean;
+  readonly defaultMaximized: boolean;
+}
+
+export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
+  largeCards: false,
+  defaultMaximized: false,
+};
+
 export interface GlobalUiSettings {
   readonly version: 1;
   readonly locale: SupportedLocale | null;
   readonly activeGame: string | null;
+  readonly display: DisplaySettings;
   readonly windowPrefs: Readonly<Record<string, WindowPref>>;
 }
 
@@ -51,6 +62,7 @@ export const DEFAULT_GLOBAL_UI_SETTINGS: GlobalUiSettings = {
   version: 1,
   locale: null,
   activeGame: null,
+  display: { ...DEFAULT_DISPLAY_SETTINGS },
   windowPrefs: {},
 };
 

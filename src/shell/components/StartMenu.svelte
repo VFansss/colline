@@ -1,7 +1,12 @@
 <script lang="ts">
   import { m } from '../../paraglide/messages';
   import type { GameId } from '../desktop/registry';
-  import { drawAboutIcon, drawFullscreenIcon, drawGlobeIcon } from '../icons';
+  import {
+    drawAboutIcon,
+    drawDisplayIcon,
+    drawFullscreenIcon,
+    drawGlobeIcon,
+  } from '../icons';
   import type { TaskbarGameItem } from './Taskbar.svelte';
 
   interface Props {
@@ -9,6 +14,7 @@
     isFullscreen: boolean;
     fullscreenSupported: boolean;
     onLaunchGame: (id: GameId) => void;
+    onLaunchDisplay: () => void;
     onToggleFullscreen: () => void;
     onLaunchLanguage: () => void;
     onOpenInfo: () => void;
@@ -19,6 +25,7 @@
     isFullscreen,
     fullscreenSupported,
     onLaunchGame,
+    onLaunchDisplay,
     onToggleFullscreen,
     onLaunchLanguage,
     onOpenInfo,
@@ -57,6 +64,23 @@
         <span class="start-menu-label">{game.title}</span>
       </button>
     {/each}
+
+    <button
+      type="button"
+      role="menuitem"
+      class="start-menu-item"
+      data-start-app="display"
+      onclick={onLaunchDisplay}
+    >
+      <canvas
+        {@attach drawDisplayIcon}
+        class="start-menu-icon"
+        width="16"
+        height="16"
+        aria-hidden="true"
+      ></canvas>
+      <span class="start-menu-label">{m.display_menu_label()}</span>
+    </button>
 
     <button
       type="button"

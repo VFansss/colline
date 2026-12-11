@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_DISPLAY_SETTINGS,
   DEFAULT_GLOBAL_UI_SETTINGS,
   DEFAULT_SOLITAIRE_SETTINGS,
   MemoryStorage,
@@ -41,6 +42,7 @@ describe('SettingsStore & schemas', () => {
         version: 1,
         locale: 'en',
         activeGame: 'solitaire',
+        display: { largeCards: true, defaultMaximized: false },
         windowPrefs: {
           solitaire: { maximized: true },
           minesweeper: { maximized: false },
@@ -75,6 +77,7 @@ describe('SettingsStore & schemas', () => {
       version: 1,
       locale: 'en',
       activeGame: 'solitaire',
+      display: { largeCards: true, defaultMaximized: false },
       windowPrefs: {
         solitaire: { maximized: true },
         minesweeper: { maximized: false },
@@ -116,6 +119,7 @@ describe('SettingsStore & schemas', () => {
         version: 1,
         locale: 'it',
         activeGame: 'solitaire',
+        display: DEFAULT_DISPLAY_SETTINGS,
         windowPrefs: {
           solitaire: {
             maximized: false,
@@ -137,6 +141,7 @@ describe('SettingsStore & schemas', () => {
       version: 1,
       locale: 'it',
       activeGame: 'solitaire',
+      display: DEFAULT_DISPLAY_SETTINGS,
       windowPrefs: {
         solitaire: {
           maximized: false,
@@ -158,6 +163,7 @@ describe('SettingsStore & schemas', () => {
         version: 1,
         locale: 'en',
         activeGame: 'minesweeper',
+        display: { largeCards: true, defaultMaximized: 'invalid' },
         windowPrefs: {
           partialPos: { maximized: false, x: 100 },
           tooSmallSize: {
@@ -187,6 +193,7 @@ describe('SettingsStore & schemas', () => {
       version: 1,
       locale: 'en',
       activeGame: 'minesweeper',
+      display: { largeCards: true, defaultMaximized: false },
       windowPrefs: {
         partialPos: { maximized: false },
         tooSmallSize: { maximized: true, x: 10, y: 20 },
@@ -215,6 +222,7 @@ describe('SettingsStore & schemas', () => {
         version: 99,
         locale: 'fr',
         activeGame: '  ',
+        display: { largeCards: 'yes', defaultMaximized: true },
         windowPrefs: {
           solitaire: { maximized: true },
           broken: { maximized: 'yes' },
@@ -225,6 +233,7 @@ describe('SettingsStore & schemas', () => {
       version: 1,
       locale: null,
       activeGame: null,
+      display: { largeCards: false, defaultMaximized: true },
       windowPrefs: {
         solitaire: { maximized: true },
       },

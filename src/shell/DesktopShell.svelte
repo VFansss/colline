@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    DISPLAY_WINDOW_ID,
     LANGUAGE_WINDOW_ID,
     closeAboutOverlay,
     closeWindow,
@@ -8,6 +9,7 @@
     focusWindow,
     getWindowZIndex,
     launchWindow,
+    maximizeOpenGameWindows,
     minimizeWindow,
     openAboutOverlay,
     selectTaskbarWindow,
@@ -16,9 +18,10 @@
     type DesktopState,
     type DesktopWindowState,
   } from '../core/desktop';
-  import type { WindowBounds } from '../core/storage';
+  import type { DisplaySettings, WindowBounds } from '../core/storage';
   import { m } from '../paraglide/messages';
   import AboutApp from './components/AboutApp.svelte';
+  import DisplayApp from './components/DisplayApp.svelte';
   import LanguageApp from './components/LanguageApp.svelte';
   import StartMenu from './components/StartMenu.svelte';
   import Taskbar, { type TaskbarGameItem } from './components/Taskbar.svelte';
@@ -44,6 +47,7 @@
   let desktop = $state<DesktopState>(
     createDesktopState(GAME_IDS, initialGlobal),
   );
+  let displaySettings = $state<DisplaySettings>(initialGlobal.display);
   let startMenuOpen = $state<boolean>(false);
   let isFullscreen = $state<boolean>(isDocumentFullscreen());
 
@@ -62,6 +66,7 @@
   let heartsWin = $derived(desktop.windows.hearts);
   let spiderWin = $derived(desktop.windows.spider);
   let langWin = $derived(desktop.windows[LANGUAGE_WINDOW_ID]);
+  let displayWin = $derived(desktop.windows[DISPLAY_WINDOW_ID]);
 
   let taskbarGames = $derived<TaskbarGameItem[]>(
     GAME_REGISTRY.map((def) => {
@@ -115,8 +120,15 @@
 
   function handleLaunchGameFromMenu(id: GameId): void {
     startMenuOpen = false;
-    desktop = launchWindow(desktop, id);
+    desktop = launchWindow(desktop, id, {
+      defaultMaximized: displaySettings.defaultMaximized,
+    });
     persistDesktopPrefs(desktop);
+  }
+
+  function handleLaunchDisplayFromMenu(): void {
+    startMenuOpen = false;
+    desktop = launchWindow(desktop, DISPLAY_WINDOW_ID);
   }
 
   function handleLaunchLanguageFromMenu(): void {
@@ -137,10 +149,28 @@
     });
   }
 
+  function handleApplyDisplaySettings(next: DisplaySettings): void {
+    const enablingDefaultMax =
+      next.defaultMaximized && !displaySettings.defaultMaximized;
+    displaySettings = { ...next };
+    if (enablingDefaultMax) {
+      desktop = maximizeOpenGameWindows(desktop, GAME_IDS);
+    }
+    updateGlobalUiSettings({
+      display: displaySettings,
+      windowPrefs: extractWindowPrefs(desktop),
+    });
+  }
+
   function handleSelectGameTask(id: GameId): void {
     startMenuOpen = false;
     desktop = selectTaskbarWindow(desktop, id);
     persistDesktopPrefs(desktop);
+  }
+
+  function handleSelectDisplayTask(): void {
+    startMenuOpen = false;
+    desktop = selectTaskbarWindow(desktop, DISPLAY_WINDOW_ID);
   }
 
   function handleSelectLanguageTask(): void {
@@ -182,6 +212,16 @@
       desktop.focusedId === LANGUAGE_WINDOW_ID
     ) {
       desktop = closeWindow(desktop, LANGUAGE_WINDOW_ID);
+      return;
+    }
+    const curDisplay = desktop.windows[DISPLAY_WINDOW_ID];
+    if (
+      curDisplay &&
+      curDisplay.open &&
+      !curDisplay.minimized &&
+      desktop.focusedId === DISPLAY_WINDOW_ID
+    ) {
+      desktop = closeWindow(desktop, DISPLAY_WINDOW_ID);
     }
   }
 </script>
@@ -191,13 +231,14 @@
   onpointerdown={handleDesktopPointerDown}
 />
 
-<div class="desktop-viewport">
+<div class={['desktop-viewport', { 'is-large-cards': displaySettings.largeCards }]}>
   <div class="desktop-stage">
     {#if solitaireWin?.open}
       <SolitaireWindow
         focused={desktop.focusedId === 'solitaire'}
         minimized={solitaireWin.minimized}
         maximized={solitaireWin.maximized}
+        largeCards={displaySettings.largeCards}
         bounds={getWindowBounds(solitaireWin)}
         zIndex={getWindowZIndex(desktop, 'solitaire')}
         aboutOpen={desktop.aboutOpen}
@@ -289,6 +330,7 @@
         focused={desktop.focusedId === 'freecell'}
         minimized={freecellWin.minimized}
         maximized={freecellWin.maximized}
+        largeCards={displaySettings.largeCards}
         bounds={getWindowBounds(freecellWin)}
         zIndex={getWindowZIndex(desktop, 'freecell')}
         aboutOpen={desktop.aboutOpen}
@@ -316,6 +358,7 @@
         focused={desktop.focusedId === 'hearts'}
         minimized={heartsWin.minimized}
         maximized={heartsWin.maximized}
+        largeCards={displaySettings.largeCards}
         bounds={getWindowBounds(heartsWin)}
         zIndex={getWindowZIndex(desktop, 'hearts')}
         aboutOpen={desktop.aboutOpen}
@@ -343,6 +386,7 @@
         focused={desktop.focusedId === 'spider'}
         minimized={spiderWin.minimized}
         maximized={spiderWin.maximized}
+        largeCards={displaySettings.largeCards}
         bounds={getWindowBounds(spiderWin)}
         zIndex={getWindowZIndex(desktop, 'spider')}
         aboutOpen={desktop.aboutOpen}
@@ -361,6 +405,34 @@
         onCommitBounds={(b) => handleCommitWindowBounds('spider', b)}
         onClose={() => {
           desktop = closeWindow(desktop, 'spider');
+        }}
+      />
+    {/if}
+
+    {#if displayWin?.open && !displayWin.minimized}
+      <DisplayApp
+        focused={desktop.focusedId === DISPLAY_WINDOW_ID}
+        bounds={getWindowBounds(displayWin)}
+        zIndex={getWindowZIndex(desktop, DISPLAY_WINDOW_ID)}
+        settings={displaySettings}
+        {isFullscreen}
+        {fullscreenSupported}
+        onFocus={() => {
+          startMenuOpen = false;
+          desktop = focusWindow(desktop, DISPLAY_WINDOW_ID);
+        }}
+        onMinimize={() => {
+          desktop = minimizeWindow(desktop, DISPLAY_WINDOW_ID);
+        }}
+        onCommitBounds={(b) => handleCommitWindowBounds(DISPLAY_WINDOW_ID, b)}
+        onApply={handleApplyDisplaySettings}
+        onToggleFullscreen={() => {
+          void toggleDocumentFullscreen().then((active) => {
+            isFullscreen = active;
+          });
+        }}
+        onClose={() => {
+          desktop = closeWindow(desktop, DISPLAY_WINDOW_ID);
         }}
       />
     {/if}
@@ -399,6 +471,7 @@
       {isFullscreen}
       {fullscreenSupported}
       onLaunchGame={handleLaunchGameFromMenu}
+      onLaunchDisplay={handleLaunchDisplayFromMenu}
       onToggleFullscreen={handleToggleFullscreenFromMenu}
       onLaunchLanguage={handleLaunchLanguageFromMenu}
       onOpenInfo={handleOpenInfoFromMenu}
@@ -407,12 +480,16 @@
 
   <Taskbar
     {startMenuOpen}
+    displayOpen={displayWin?.open ?? false}
+    displayMinimized={displayWin?.minimized ?? false}
+    displayFocused={desktop.focusedId === DISPLAY_WINDOW_ID}
     languageOpen={langWin?.open ?? false}
     languageMinimized={langWin?.minimized ?? false}
     languageFocused={desktop.focusedId === LANGUAGE_WINDOW_ID}
     games={taskbarGames}
     {activeLocale}
     onToggleStartMenu={handleToggleStartMenu}
+    onSelectDisplay={handleSelectDisplayTask}
     onSelectLanguage={handleSelectLanguageTask}
     onSelectGame={handleSelectGameTask}
   />

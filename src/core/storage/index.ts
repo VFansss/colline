@@ -1,4 +1,5 @@
 export type {
+  DisplaySettings,
   GlobalUiSettings,
   SolitaireSettings,
   StorageLike,
@@ -7,6 +8,7 @@ export type {
   WindowPref,
 } from './types';
 export {
+  DEFAULT_DISPLAY_SETTINGS,
   DEFAULT_GLOBAL_UI_SETTINGS,
   DEFAULT_SOLITAIRE_SETTINGS,
 } from './types';

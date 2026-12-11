@@ -1,5 +1,6 @@
 export type { DesktopState, DesktopWindowState } from './windowManager';
 export {
+  DISPLAY_WINDOW_ID,
   LANGUAGE_WINDOW_ID,
   closeAboutOverlay,
   closeWindow,
@@ -8,6 +9,7 @@ export {
   focusWindow,
   getWindowZIndex,
   launchWindow,
+  maximizeOpenGameWindows,
   minimizeWindow,
   openAboutOverlay,
   reopenWindow,
@@ -16,6 +18,8 @@ export {
   toggleAboutOverlay,
   toggleMaximizeWindow,
 } from './windowManager';
+export { LARGE_CARD_ZOOM, computeLargeCardLogicalSize } from './display';
+export type { LargeCardLogicalSize } from './display';
 export type {
   ResizeDirection,
   StageSize,

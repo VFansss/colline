@@ -1,6 +1,7 @@
 import type { GlobalUiSettings, WindowBounds, WindowPref } from '../storage';
 
 export const LANGUAGE_WINDOW_ID = 'language';
+export const DISPLAY_WINDOW_ID = 'display';
 
 export interface DesktopWindowState {
   readonly id: string;
@@ -87,6 +88,7 @@ export function createDesktopState(
       ? globalSettings.activeGame
       : (gameIds[0] ?? null);
 
+  const defaultMaximized = globalSettings.display?.defaultMaximized ?? false;
   const windows: Record<string, DesktopWindowState> = {};
 
   const langPref = globalSettings.windowPrefs[LANGUAGE_WINDOW_ID];
@@ -98,13 +100,22 @@ export function createDesktopState(
     ...buildPrefFields(langPref),
   };
 
+  const displayPref = globalSettings.windowPrefs[DISPLAY_WINDOW_ID];
+  windows[DISPLAY_WINDOW_ID] = {
+    id: DISPLAY_WINDOW_ID,
+    open: false,
+    minimized: false,
+    maximized: displayPref?.maximized ?? false,
+    ...buildPrefFields(displayPref),
+  };
+
   for (const gameId of gameIds) {
     const gamePref = globalSettings.windowPrefs[gameId];
     windows[gameId] = {
       id: gameId,
       open: gameId === initialGameId,
       minimized: false,
-      maximized: gamePref?.maximized ?? false,
+      maximized: defaultMaximized ? true : (gamePref?.maximized ?? false),
       ...buildPrefFields(gamePref),
     };
   }
@@ -236,8 +247,49 @@ export function reopenWindow(state: DesktopState, id: string): DesktopState {
   };
 }
 
-export function launchWindow(state: DesktopState, id: string): DesktopState {
-  return reopenWindow(state, id);
+export function launchWindow(
+  state: DesktopState,
+  id: string,
+  options?: { readonly defaultMaximized?: boolean },
+): DesktopState {
+  const win = state.windows[id];
+  if (!win) {
+    return state;
+  }
+  const shouldMaximizeOnOpen =
+    !win.open &&
+    Boolean(options?.defaultMaximized) &&
+    id !== LANGUAGE_WINDOW_ID &&
+    id !== DISPLAY_WINDOW_ID;
+
+  return {
+    ...state,
+    windows: patchWindow(state.windows, id, {
+      open: true,
+      minimized: false,
+      ...(shouldMaximizeOnOpen ? { maximized: true } : {}),
+    }),
+    zOrder: pushToTop(state.zOrder, id),
+    focusedId: id,
+  };
+}
+
+export function maximizeOpenGameWindows(
+  state: DesktopState,
+  gameIds: readonly string[],
+): DesktopState {
+  const gameSet = new Set(gameIds);
+  let nextWindows = state.windows;
+  let changed = false;
+
+  for (const [id, win] of Object.entries(state.windows)) {
+    if (gameSet.has(id) && win.open && !win.maximized) {
+      nextWindows = patchWindow(nextWindows, id, { maximized: true });
+      changed = true;
+    }
+  }
+
+  return changed ? { ...state, windows: nextWindows } : state;
 }
 
 export function openAboutOverlay(state: DesktopState): DesktopState {

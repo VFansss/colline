@@ -3,7 +3,11 @@
   import { m } from '../../paraglide/messages';
   import type { Locale } from '../../paraglide/runtime';
   import type { GameId } from '../desktop/registry';
-  import { drawCollineStartIcon, drawGlobeIcon } from '../icons';
+  import {
+    drawCollineStartIcon,
+    drawDisplayIcon,
+    drawGlobeIcon,
+  } from '../icons';
   import TrayClock from './TrayClock.svelte';
 
   export interface TaskbarGameItem {
@@ -17,24 +21,32 @@
 
   interface Props {
     startMenuOpen: boolean;
+    displayOpen: boolean;
+    displayMinimized: boolean;
+    displayFocused: boolean;
     languageOpen: boolean;
     languageMinimized: boolean;
     languageFocused: boolean;
     games: readonly TaskbarGameItem[];
     activeLocale: Locale;
     onToggleStartMenu: () => void;
+    onSelectDisplay: () => void;
     onSelectLanguage: () => void;
     onSelectGame: (id: GameId) => void;
   }
 
   let {
     startMenuOpen,
+    displayOpen,
+    displayMinimized,
+    displayFocused,
     languageOpen,
     languageMinimized,
     languageFocused,
     games,
     activeLocale,
     onToggleStartMenu,
+    onSelectDisplay,
     onSelectLanguage,
     onSelectGame,
   }: Props = $props();
@@ -87,6 +99,29 @@
         <span>{game.title}</span>
       </button>
     {/each}
+
+    {#if displayOpen}
+      <button
+        type="button"
+        data-taskbar-app="display"
+        class={[
+          'taskbar-app-btn',
+          { 'is-active': !displayMinimized && displayFocused },
+        ]}
+        aria-pressed={!displayMinimized && displayFocused}
+        title={m.display_app_title()}
+        onclick={onSelectDisplay}
+      >
+        <canvas
+          {@attach drawDisplayIcon}
+          class="title-icon"
+          width="16"
+          height="16"
+          aria-hidden="true"
+        ></canvas>
+        <span>{m.display_taskbar_title()}</span>
+      </button>
+    {/if}
 
     {#if languageOpen}
       <button

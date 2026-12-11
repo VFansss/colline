@@ -50,6 +50,7 @@ export function updateGlobalUiSettings(
     locale: patch.locale !== undefined ? patch.locale : current.locale,
     activeGame:
       patch.activeGame !== undefined ? patch.activeGame : current.activeGame,
+    display: patch.display !== undefined ? patch.display : current.display,
     windowPrefs:
       patch.windowPrefs !== undefined
         ? { ...current.windowPrefs, ...patch.windowPrefs }

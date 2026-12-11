@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
+  import { computeLargeCardLogicalSize } from '../../core/desktop';
   import {
     DEFAULT_SOLITAIRE_BACK_ID,
     SOLITAIRE_BACK_IDS,
@@ -14,7 +16,7 @@
   import {
     SolitaireRenderer,
     createByorCardAtlas,
-    createDefaultCardAtlas,
+    getSharedDefaultCardAtlas,
     type CardAtlas,
   } from '../../renderer/solitaire';
   import DeckDialog from '../components/DeckDialog.svelte';
@@ -32,6 +34,7 @@
     focused: boolean;
     minimized: boolean;
     maximized: boolean;
+    largeCards?: boolean;
     bounds?: WindowBounds | undefined;
     zIndex: number;
     aboutOpen: boolean;
@@ -46,6 +49,7 @@
     focused,
     minimized,
     maximized,
+    largeCards = false,
     bounds,
     zIndex,
     aboutOpen,
@@ -60,7 +64,10 @@
   const engine = new SolitaireEngine(initialSettings.options, Date.now() | 0);
 
   let hud = $state<HudSnapshot>(engine.getHudSnapshot());
-  let currentAtlas = $state.raw<CardAtlas>(createDefaultCardAtlas());
+  let customAtlas = $state.raw<CardAtlas | null>(null);
+  let currentAtlas = $derived<CardAtlas>(
+    customAtlas ?? getSharedDefaultCardAtlas(largeCards),
+  );
   let selectedBackId = $state<SolitaireBackId>(initialSettings.backId);
   let menuOpen = $state<boolean>(false);
   let activeDialog = $state<ActiveDialog>(null);
@@ -70,6 +77,7 @@
 
   let windowEl: HTMLDivElement | null = null;
   let renderer: SolitaireRenderer | null = null;
+  let syncPlayfieldSize: (() => void) | null = null;
 
   let activeLocale = $derived(getActiveLocale());
 
@@ -116,8 +124,8 @@
           activeDialog = 'win';
         },
       },
-      currentAtlas,
-      selectedBackId,
+      untrack(() => currentAtlas),
+      untrack(() => selectedBackId),
     );
     renderer = r;
 
@@ -126,6 +134,11 @@
       if (!playfield) return;
       const rect = playfield.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
+      if (largeCards) {
+        const next = computeLargeCardLogicalSize(rect.width, rect.height, 585, 367);
+        r.resize(next.width, next.height);
+        return;
+      }
       if (rect.width >= 585) {
         r.resize(Math.floor(rect.width), Math.floor(rect.height));
       } else {
@@ -136,6 +149,7 @@
         r.resize(585, logicalH);
       }
     };
+    syncPlayfieldSize = syncSize;
 
     syncSize();
     const observer = new ResizeObserver(syncSize);
@@ -145,11 +159,21 @@
 
     return () => {
       observer.disconnect();
+      if (syncPlayfieldSize === syncSize) {
+        syncPlayfieldSize = null;
+      }
       r.destroy();
       if (renderer === r) {
         renderer = null;
       }
     };
+  };
+
+  const syncDisplayMode: Attachment<HTMLCanvasElement> = () => {
+    const atlas = currentAtlas;
+    void largeCards;
+    renderer?.setAtlas(atlas);
+    syncPlayfieldSize?.();
   };
 
   $effect(() => {
@@ -227,8 +251,8 @@
     try {
       const buffer = await file.arrayBuffer();
       const parsed = loadCardsDllFromBuffer(buffer);
-      const nextAtlas = createByorCardAtlas(parsed, createDefaultCardAtlas());
-      currentAtlas = nextAtlas;
+      const nextAtlas = createByorCardAtlas(parsed, getSharedDefaultCardAtlas(false));
+      customAtlas = nextAtlas;
       renderer?.setAtlas(nextAtlas);
       byorDialogError = null;
       showToast(m.byor_loaded({ backs: String(parsed.backs.size) }));
@@ -240,9 +264,8 @@
   }
 
   function handleResetDefaultAtlas(): void {
-    const next = createDefaultCardAtlas();
-    currentAtlas = next;
-    renderer?.setAtlas(next);
+    customAtlas = null;
+    renderer?.setAtlas(getSharedDefaultCardAtlas(largeCards));
     byorDialogError = null;
     showToast(m.byor_restored());
   }
@@ -452,7 +475,11 @@
 
   <div class="client-area">
     <div class="playfield-wrap">
-      <canvas {@attach mountCanvas} class="solitaire-canvas"></canvas>
+      <canvas
+        {@attach mountCanvas}
+        {@attach syncDisplayMode}
+        class="solitaire-canvas"
+      ></canvas>
 
       {#if isDragOverFile}
         <div class="drop-overlay">{m.drop_dll_overlay()}</div>

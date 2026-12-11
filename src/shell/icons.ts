@@ -149,3 +149,34 @@ export const drawFullscreenIcon: Attachment<HTMLCanvasElement> = (canvas) => {
   ctx.fillRect(11, 11, 1, 1);
   ctx.fillRect(10, 10, 1, 1);
 };
+
+export const drawDisplayIcon: Attachment<HTMLCanvasElement> = (canvas) => {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, 16, 16);
+
+  // Original 16x16 desktop CRT monitor icon for Display Properties
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(1, 1, 14, 11);
+  ctx.fillRect(5, 12, 6, 2);
+  ctx.fillRect(3, 14, 10, 1);
+
+  ctx.fillStyle = '#D4D0C8';
+  ctx.fillRect(2, 2, 12, 9);
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(6, 12, 4, 2);
+  ctx.fillRect(4, 14, 8, 1);
+
+  // Teal CRT screen with miniature card window + green LED
+  ctx.fillStyle = '#008080';
+  ctx.fillRect(3, 3, 10, 6);
+  ctx.fillStyle = '#0A246A';
+  ctx.fillRect(4, 4, 7, 1);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(4, 5, 7, 3);
+  ctx.fillStyle = '#D80000';
+  ctx.fillRect(5, 6, 2, 1);
+  ctx.fillStyle = '#00E040';
+  ctx.fillRect(11, 10, 2, 1);
+};

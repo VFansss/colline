@@ -5,7 +5,9 @@ import {
   type SolitaireBackId,
 } from '../solitaire';
 import {
+  DEFAULT_DISPLAY_SETTINGS,
   DEFAULT_GLOBAL_UI_SETTINGS,
+  type DisplaySettings,
   type GlobalUiSettings,
   type SolitaireSettings,
   type WindowPref,
@@ -32,6 +34,7 @@ export function sanitizeGlobalUiSettings(raw: unknown): GlobalUiSettings {
   if (!isPlainObject(raw)) {
     return {
       ...DEFAULT_GLOBAL_UI_SETTINGS,
+      display: { ...DEFAULT_DISPLAY_SETTINGS },
       windowPrefs: {},
     };
   }
@@ -41,6 +44,18 @@ export function sanitizeGlobalUiSettings(raw: unknown): GlobalUiSettings {
     typeof raw.activeGame === 'string' && raw.activeGame.trim().length > 0
       ? raw.activeGame
       : null;
+
+  const rawDisplay = isPlainObject(raw.display) ? raw.display : {};
+  const display: DisplaySettings = {
+    largeCards:
+      typeof rawDisplay.largeCards === 'boolean'
+        ? rawDisplay.largeCards
+        : DEFAULT_DISPLAY_SETTINGS.largeCards,
+    defaultMaximized:
+      typeof rawDisplay.defaultMaximized === 'boolean'
+        ? rawDisplay.defaultMaximized
+        : DEFAULT_DISPLAY_SETTINGS.defaultMaximized,
+  };
 
   const windowPrefs: Record<string, WindowPref> = {};
   if (isPlainObject(raw.windowPrefs)) {
@@ -69,6 +84,7 @@ export function sanitizeGlobalUiSettings(raw: unknown): GlobalUiSettings {
     version: 1,
     locale,
     activeGame,
+    display,
     windowPrefs,
   };
 }

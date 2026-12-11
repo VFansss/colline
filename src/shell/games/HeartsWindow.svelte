@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import '../styles/hearts.css';
   import type { Attachment } from 'svelte/attachments';
+  import { computeLargeCardLogicalSize } from '../../core/desktop';
   import {
     HeartsEngine,
     getPassTarget,
@@ -21,7 +22,7 @@
   } from '../../renderer/hearts';
   import {
     createByorCardAtlas,
-    createDefaultCardAtlas,
+    getSharedDefaultCardAtlas,
     type CardAtlas,
   } from '../../renderer/solitaire';
   import { createWindowFrame } from '../desktop/windowFrame';
@@ -39,6 +40,7 @@
     focused: boolean;
     minimized: boolean;
     maximized: boolean;
+    largeCards?: boolean;
     bounds?: WindowBounds | undefined;
     zIndex: number;
     aboutOpen: boolean;
@@ -53,6 +55,7 @@
     focused,
     minimized,
     maximized,
+    largeCards = false,
     bounds,
     zIndex,
     aboutOpen,
@@ -74,7 +77,10 @@
   const engine = new HeartsEngine(initialSeed, initialSettings.targetScore);
 
   let hud = $state<HeartsHudSnapshot>(engine.getHudSnapshot());
-  let currentAtlas = $state.raw<CardAtlas>(createDefaultCardAtlas());
+  let customAtlas = $state.raw<CardAtlas | null>(null);
+  let currentAtlas = $derived<CardAtlas>(
+    customAtlas ?? getSharedDefaultCardAtlas(largeCards),
+  );
   let actionLayout = $state<ActionButtonLayout>({
     x: 212,
     y: 237,
@@ -93,6 +99,7 @@
 
   let windowEl: HTMLDivElement | null = null;
   let renderer: HeartsRenderer | null = null;
+  let syncPlayfieldSize: (() => void) | null = null;
 
   let activeLocale = $derived(getActiveLocale());
 
@@ -260,6 +267,16 @@
       if (!playfield) return;
       const rect = playfield.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
+      if (largeCards) {
+        const next = computeLargeCardLogicalSize(
+          rect.width,
+          rect.height,
+          DEFAULT_TABLE_W,
+          DEFAULT_TABLE_H,
+        );
+        r.resize(next.width, next.height);
+        return;
+      }
       if (rect.width >= DEFAULT_TABLE_W) {
         r.resize(Math.floor(rect.width), Math.floor(rect.height));
       } else {
@@ -270,6 +287,7 @@
         r.resize(DEFAULT_TABLE_W, logicalH);
       }
     };
+    syncPlayfieldSize = syncSize;
 
     syncSize();
     const observer = new ResizeObserver(syncSize);
@@ -279,11 +297,21 @@
 
     return () => {
       observer.disconnect();
+      if (syncPlayfieldSize === syncSize) {
+        syncPlayfieldSize = null;
+      }
       r.destroy();
       if (renderer === r) {
         renderer = null;
       }
     };
+  };
+
+  const syncDisplayMode: Attachment<HTMLCanvasElement> = () => {
+    const atlas = currentAtlas;
+    void largeCards;
+    renderer?.setAtlas(atlas);
+    syncPlayfieldSize?.();
   };
 
   function persistSettings(next: HeartsSettings): void {
@@ -360,8 +388,8 @@
     try {
       const buffer = await file.arrayBuffer();
       const parsed = loadCardsDllFromBuffer(buffer);
-      const nextAtlas = createByorCardAtlas(parsed, createDefaultCardAtlas());
-      currentAtlas = nextAtlas;
+      const nextAtlas = createByorCardAtlas(parsed, getSharedDefaultCardAtlas(false));
+      customAtlas = nextAtlas;
       renderer?.setAtlas(nextAtlas);
       byorDialogError = null;
       showToast(m.byor_loaded({ backs: String(parsed.backs.size) }));
@@ -373,9 +401,8 @@
   }
 
   function handleResetDefaultAtlas(): void {
-    const next = createDefaultCardAtlas();
-    currentAtlas = next;
-    renderer?.setAtlas(next);
+    customAtlas = null;
+    renderer?.setAtlas(getSharedDefaultCardAtlas(largeCards));
     byorDialogError = null;
     showToast(m.byor_restored());
   }
@@ -586,7 +613,11 @@
 
   <div class="client-area">
     <div class="hearts-playfield-wrap">
-      <canvas {@attach mountCanvas} class="hearts-canvas"></canvas>
+      <canvas
+        {@attach mountCanvas}
+        {@attach syncDisplayMode}
+        class="hearts-canvas"
+      ></canvas>
 
       {#if showCanvasActionButton}
         <button

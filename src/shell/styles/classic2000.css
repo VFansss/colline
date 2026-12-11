@@ -891,6 +891,127 @@ body.is-window-interacting * {
   max-width: calc(100vw - 16px);
 }
 
+.display-window {
+  width: 396px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 36px);
+}
+
+.display-body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.display-sheet {
+  background-color: #d4d0c8;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+  box-shadow: inset -1px -1px 0 #404040;
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.display-preview-box {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0 4px;
+}
+
+.display-monitor-canvas {
+  display: block;
+  width: 184px;
+  height: 158px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.display-fieldset {
+  gap: 8px;
+}
+
+.display-option-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.display-opt-hint {
+  margin: 0 0 0 19px;
+  font-size: 10px;
+  color: #484848;
+  line-height: 1.3;
+}
+
+.display-power-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.display-power-logo {
+  display: block;
+  width: 84px;
+  height: 48px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.display-power-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.display-power-desc {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #000000;
+}
+
+.display-power-btn-wrap {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.display-actions {
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+  flex-shrink: 0;
+}
+
+.display-actions .win2k-btn {
+  min-width: 74px;
+}
+
+@media (min-width: 616px) {
+  .desktop-viewport.is-large-cards
+    .win2k-window:not(.is-maximized):not(.is-custom-size):not(.lang-window):not(.display-window):not(.minesweeper-window) {
+    width: min(820px, 100%);
+    height: min(550px, 100%);
+  }
+
+  .desktop-viewport.is-large-cards
+    .win2k-window:not(.is-maximized):not(.is-custom-size):not(.lang-window):not(.display-window):not(.minesweeper-window)
+    .client-area {
+    width: 100%;
+    height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
 .about-fullscreen {
   position: fixed;
   inset: 0;
@@ -997,13 +1118,23 @@ body.is-window-interacting * {
     display: none;
   }
 
-  .win2k-window:not(.lang-window) {
+  .win2k-window:not(.lang-window):not(.display-window) {
     inset: 0;
     margin: 0;
     width: 100%;
     height: 100%;
     box-shadow: none;
     padding: 1px;
+  }
+
+  .display-power-row {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .display-power-btn-wrap {
+    justify-content: center;
   }
 
   .taskbar-app-btn {
