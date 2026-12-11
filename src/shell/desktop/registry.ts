@@ -1,9 +1,10 @@
 import type { Attachment } from 'svelte/attachments';
 import { m } from '../../paraglide/messages';
 import { drawHeartsIcon } from '../games/heartsIcon';
+import { drawMinesweeperIcon } from '../games/minesweeperIcon';
 import { drawSolitaireIcon } from '../icons';
 
-export type GameId = 'solitaire' | 'hearts';
+export type GameId = 'solitaire' | 'minesweeper' | 'hearts';
 
 export interface GameAppDefinition {
   readonly id: GameId;
@@ -16,6 +17,11 @@ export const GAME_REGISTRY: readonly GameAppDefinition[] = [
     id: 'solitaire',
     getTitle: () => m.app_title(),
     icon: drawSolitaireIcon,
+  },
+  {
+    id: 'minesweeper',
+    getTitle: () => m.mines_app_title(),
+    icon: drawMinesweeperIcon,
   },
   {
     id: 'hearts',
