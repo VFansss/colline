@@ -21,6 +21,7 @@
   import HeartsWindow from './games/HeartsWindow.svelte';
   import MinesweeperWindow from './games/MinesweeperWindow.svelte';
   import SolitaireWindow from './games/SolitaireWindow.svelte';
+  import SpiderWindow from './games/SpiderWindow.svelte';
   import { getActiveLocale } from './i18n/locale.svelte';
   import { loadGlobalUiSettings, updateGlobalUiSettings } from './storage';
 
@@ -35,6 +36,7 @@
   let minesweeperWin = $derived(desktop.windows.minesweeper);
   let freecellWin = $derived(desktop.windows.freecell);
   let heartsWin = $derived(desktop.windows.hearts);
+  let spiderWin = $derived(desktop.windows.spider);
   let langWin = $derived(desktop.windows[LANGUAGE_WINDOW_ID]);
 
   let taskbarGames = $derived<TaskbarGameItem[]>(
@@ -192,6 +194,30 @@
         }}
         onClose={() => {
           desktop = closeWindow(desktop, 'hearts');
+        }}
+      />
+    {/if}
+
+    {#if spiderWin?.open}
+      <SpiderWindow
+        focused={desktop.focusedId === 'spider'}
+        minimized={spiderWin.minimized}
+        maximized={spiderWin.maximized}
+        zIndex={getWindowZIndex(desktop, 'spider')}
+        aboutOpen={desktop.aboutOpen}
+        onFocus={() => {
+          desktop = focusWindow(desktop, 'spider');
+          persistDesktopPrefs(desktop);
+        }}
+        onMinimize={() => {
+          desktop = minimizeWindow(desktop, 'spider');
+        }}
+        onToggleMaximize={() => {
+          desktop = toggleMaximizeWindow(desktop, 'spider');
+          persistDesktopPrefs(desktop);
+        }}
+        onClose={() => {
+          desktop = closeWindow(desktop, 'spider');
         }}
       />
     {/if}

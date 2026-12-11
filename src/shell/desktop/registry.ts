@@ -3,9 +3,10 @@ import { m } from '../../paraglide/messages';
 import { drawFreecellIcon } from '../games/freecellIcon';
 import { drawHeartsIcon } from '../games/heartsIcon';
 import { drawMinesweeperIcon } from '../games/minesweeperIcon';
+import { drawSpiderIcon } from '../games/spiderIcon';
 import { drawSolitaireIcon } from '../icons';
 
-export type GameId = 'solitaire' | 'minesweeper' | 'freecell' | 'hearts';
+export type GameId = 'solitaire' | 'minesweeper' | 'freecell' | 'hearts' | 'spider';
 
 export interface GameAppDefinition {
   readonly id: GameId;
@@ -33,6 +34,11 @@ export const GAME_REGISTRY: readonly GameAppDefinition[] = [
     id: 'hearts',
     getTitle: () => m.hearts_app_title(),
     icon: drawHeartsIcon,
+  },
+  {
+    id: 'spider',
+    getTitle: () => m.spider_title(),
+    icon: drawSpiderIcon,
   },
 ];
 
