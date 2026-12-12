@@ -8,7 +8,7 @@ describe('app version metadata', () => {
   });
 
   it('formats version strings with a single v prefix', () => {
-    expect(formatAppVersion('0.1.0')).toBe('v0.1.0');
+    expect(formatAppVersion('1.0.0')).toBe('v1.0.0');
     expect(formatAppVersion('v1.2.3')).toBe('v1.2.3');
     expect(formatAppVersion('  2.0.0  ')).toBe('v2.0.0');
   });

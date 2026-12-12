@@ -30,7 +30,7 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Version** | `0.1.0` |
+| **Version** | `1.0.0` |
 | **License** | `AGPL-3.0-only` |
 | **Repository** | <https://github.com/VFansss/colline> |
 | **Live Web App** | <https://vfansss.github.io/colline/> |
