@@ -1,5 +1,7 @@
 # SPEC Globale
 
+- **HTML iniziale (`index.html`):** descrizione della pagina, metadati Open Graph e messaggio informativo per chi apre CollineOS senza JavaScript. La build web pubblica lo screenshot originale di Solitario e del menu Start come anteprima social.
+
 - **Titoli giocabili (`src/shell/desktop/registry.ts`):** **Solitario**, **Campo minato**, **Prato fiorito**, **FreeCell**, **Cuori** (*Hearts*) e **Spider** — ognuno con finestra desktop dedicata, finestra mobile responsive e propria sottodirectory di configurazione.
 - **Riuso moduli & zero duplicazione asset:**
   - `src/pe/` + `CardAtlas` (`src/renderer/solitaire/`): il parser client-side di `cards.dll`, il decodificatore di mazzi PNG CollineOS (`loadCardsPackageFromFile`) e l'atlante procedurale predefinito delle 52 carte/dorsi sono condivisi senza duplicazioni fra **Solitario**, **FreeCell**, **Cuori** e **Spider**.
