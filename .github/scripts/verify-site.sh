@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verifies built output directories contain only expected asset-free web bundle files.
+# Verifies built output directories contain only expected web bundle files.
 set -euo pipefail
 
 mode="${1:?usage: verify-site.sh <standalone|site> <dir>}"
@@ -26,6 +26,7 @@ case "$mode" in
     has_index=0
     has_js=0
     has_css=0
+    has_preview=0
     while IFS= read -r f; do
       [[ -z "$f" ]] && continue
       if [[ "$f" == "index.html" ]]; then
@@ -34,13 +35,15 @@ case "$mode" in
         has_js=1
       elif [[ "$f" =~ ^assets/[^/]+\.css$ ]]; then
         has_css=1
+      elif [[ "$f" == "social-preview.png" ]]; then
+        has_preview=1
       else
         echo "::error::Unexpected file in $site_dir: $f"
         exit 1
       fi
     done <<< "$files"
-    if [[ $has_index -ne 1 || $has_js -ne 1 || $has_css -ne 1 ]]; then
-      echo "::error::Missing index.html, JS, or CSS bundle in $site_dir"
+    if [[ $has_index -ne 1 || $has_js -ne 1 || $has_css -ne 1 || $has_preview -ne 1 ]]; then
+      echo "::error::Missing index.html, JS, CSS, or social preview in $site_dir"
       exit 1
     fi
     echo "Site OK: $(echo "$files" | tr '\n' ' ' | sed 's/ $//')"

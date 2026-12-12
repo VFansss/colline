@@ -24,7 +24,17 @@ export default defineConfig(({ mode }) => {
         isServer: 'false',
       }),
       svelte(),
-      ...(isStandalone ? [viteSingleFile()] : []),
+      ...(isStandalone ? [viteSingleFile()] : [{
+        name: 'colline-social-preview',
+        apply: 'build' as const,
+        generateBundle() {
+          this.emitFile({
+            type: 'asset',
+            fileName: 'social-preview.png',
+            source: readFileSync(new URL('./media/screenshots/screenshot-1.png', import.meta.url)),
+          });
+        },
+      }]),
     ],
     build: {
       outDir: isStandalone ? 'dist/web-standalone' : 'dist/web-site',
