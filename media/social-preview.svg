@@ -43,6 +43,15 @@
     <clipPath id="socialSceneClip">
       <rect x="28" y="28" width="200" height="200" />
     </clipPath>
+    <g id="gameCard">
+      <rect x="-18" y="-25" width="36" height="50" rx="3" fill="#FCFCF7" stroke="#273B37" stroke-width="2" />
+      <path d="M-12 -18h5m14 36h5" stroke="currentColor" stroke-width="2" />
+    </g>
+    <g id="gameTile">
+      <rect x="-23" y="-23" width="46" height="46" fill="#D4D0C8" stroke="#273B37" stroke-width="2" />
+      <path d="M-22 22v-44h44l-4 4h-36v36z" fill="#FFFFFF" />
+      <path d="M22 -22v44h-44l4-4h36v-36z" fill="#808080" />
+    </g>
   </defs>
 
   <!-- Full 1280x640 classic desktop wallpaper -->
@@ -50,10 +59,10 @@
   <rect x="0" y="0" width="1280" height="640" fill="url(#desktopVignette)" />
 
   <!-- Subtle window drop shadow -->
-  <rect x="68" y="142" width="1160" height="326.25" rx="2" fill="#000000" opacity="0.38" />
+  <rect x="68" y="72" width="1160" height="326.25" rx="2" fill="#000000" opacity="0.38" />
 
-  <!-- Centered CollineOS banner window -->
-  <g transform="translate(60 134) scale(0.90625)">
+  <!-- CollineOS banner window -->
+  <g transform="translate(60 64) scale(0.90625)">
     <rect x="0" y="0" width="1280" height="360" fill="#D4D0C8" />
     <polygon points="0,0 1280,0 1277,3 3,3 3,357 0,360" fill="#FFFFFF" />
     <polygon points="1280,0 1280,360 0,360 3,357 1277,357 1277,3" fill="#404040" />
@@ -140,8 +149,56 @@
       <rect x="540" y="204" width="72" height="9" rx="2" fill="#2EA838" />
       <rect x="620" y="204" width="72" height="9" rx="2" fill="#D4D0C8" />
 
-      <text x="380" y="252" font-size="22" font-weight="600" fill="#EFF9F9">Open-source 2000s-style web desktop with six classic card &amp; board games</text>
-      <text x="380" y="294" font-size="17" font-weight="500" fill="#B8E4E4">Solitaire  ·  Minesweeper  ·  Flower Field  ·  FreeCell  ·  Hearts  ·  Spider</text>
+      <text x="380" y="253" font-size="30" font-weight="700" fill="#EFF9F9">Six classic games for your browser</text>
+      <text x="380" y="293" font-size="23" fill="#D1EEEE">An open-source desktop inspired by the 2000s</text>
+    </g>
+  </g>
+
+  <!-- Game shortcuts -->
+  <g font-family="Tahoma, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#FFFFFF">
+    <g transform="translate(155 470)">
+      <g transform="translate(-12 1) rotate(-17)">
+        <use href="#gameCard" color="#A52936" />
+      </g>
+      <g transform="translate(9 -1) rotate(10)">
+        <use href="#gameCard" color="#263237" />
+        <path d="M0 -12C-6 -5 -12 -3 -12 3c0 6 8 8 11 3l-4 8H5L1 6c3 5 11 3 11-3C12 -3 6 -5 0 -12Z" fill="#263237" />
+      </g>
+      <text y="61">Solitaire</text>
+    </g>
+    <g transform="translate(349 470)">
+      <use href="#gameTile" />
+      <path d="M-5 12V-13m0 1 17 6-17 6m-8 12H5" fill="#C92C40" stroke="#263237" stroke-width="2" stroke-linejoin="round" />
+      <text y="61">Minesweeper</text>
+    </g>
+    <g transform="translate(543 470)">
+      <use href="#gameTile" />
+      <g fill="#B93777">
+        <circle cy="-8" r="6" /><circle cx="8" r="6" /><circle cy="8" r="6" /><circle cx="-8" r="6" />
+      </g>
+      <circle r="5" fill="#FFE040" />
+      <text y="61">Flower Field</text>
+    </g>
+    <g transform="translate(737 470)">
+      <rect x="-28" y="-24" width="35" height="48" rx="3" fill="#217648" stroke="#A8D9A6" stroke-width="2" />
+      <g transform="translate(14 0)">
+        <use href="#gameCard" color="#A52936" />
+        <path d="M0 -13 10 0 0 13-10 0Z" fill="#BD2C3E" />
+      </g>
+      <text y="61">FreeCell</text>
+    </g>
+    <g transform="translate(931 470)">
+      <use href="#gameCard" color="#A52936" />
+      <path d="M0 -4c8-12 21-1 8 10l-8 7-8-7C-21-5-8-16 0-4Z" fill="#BD2C3E" />
+      <text y="61">Hearts</text>
+    </g>
+    <g transform="translate(1125 470)">
+      <g transform="translate(-13 0) rotate(-14)"><use href="#gameCard" color="#263237" /></g>
+      <g transform="translate(13 0) rotate(14)"><use href="#gameCard" color="#263237" /></g>
+      <use href="#gameCard" color="#263237" />
+      <path d="M-4 -5l-7-6m6 11-8-4m8 8-8 2m9 2-7 6M4-5l7-6M5 0l8-4M5 4l8 2M4 8l7 6" fill="none" stroke="#263237" stroke-width="2" />
+      <ellipse cy="4" rx="6" ry="8" fill="#263237" /><circle cy="-5" r="4" fill="#263237" />
+      <text y="61">Spider</text>
     </g>
   </g>
 
