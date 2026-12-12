@@ -43,5 +43,6 @@ Dimensione scelta sotto i `1280` px di larghezza per preservare la qualità anch
   - Dorsi (`54..65`): cornice interna `63×88` px in `(4, 4)` con bordo `#202020`.
 - **Modalità `full`:** area piena `69×94` px in `(1, 1)` dentro il bordo arrotondato `#000000` e angoli trasparenti `2px`.
 - **Input immagini supportati:** `Ctrl+V` (immagine negli appunti o URL), drag & drop su zona ritaglio, selettore file locale, URL `http(s)` con avviso CORS dedicato, re-importazione di PNG CollineOS esportati in precedenza (taglio 1:1 `69×94`).
+- **Copia stile / Incolla stile:** sotto la miniatura `1:1` a destra dell'area di ritaglio, permette di memorizzare immagine sorgente, trasformazione esatta di ritaglio (`zoom`, `offsetX`, `offsetY`) e modalità (`framed` / `full`) di una carta personalizzata e di replicarli con precisione pixel-perfect su qualsiasi altra carta o dorso (mantenendo gli indici agli angoli propri della carta di destinazione).
 - **Anteprima esportazione:** finestra modale dedicata con `<img src="blob:...">` (`user-select: auto` e menu contestuale nativo abilitato per copia col tasto destro), pulsanti **Scarica PNG** e **Copia immagine**.
 - **Mobile:** su viewport stretti (`<= 780px`) viene mostrato un avviso dedicato che segnala la migliore esperienza su desktop, mantenendo comunque l'editor navigabile verticalmente.

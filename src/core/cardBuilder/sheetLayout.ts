@@ -5,6 +5,8 @@ import type {
   CardFrameMode,
   CardSlotDescriptor,
   CardSlotKind,
+  CardSlotStyle,
+  CopiedCardStyle,
   PixelRect,
   SourceCropRect,
 } from './types';
@@ -140,6 +142,28 @@ export function clampCropTransform(
     zoom: clampFinite(crop.zoom, MIN_ZOOM, MAX_ZOOM, DEFAULT_CROP_TRANSFORM.zoom),
     offsetX: clampFinite(crop.offsetX, -1, 1, DEFAULT_CROP_TRANSFORM.offsetX),
     offsetY: clampFinite(crop.offsetY, -1, 1, DEFAULT_CROP_TRANSFORM.offsetY),
+  };
+}
+
+export function createCopiedCardStyle<TSource>(
+  sourceSlotId: number,
+  style: CardSlotStyle<TSource>,
+): CopiedCardStyle<TSource> {
+  return {
+    sourceSlotId,
+    source: style.source,
+    mode: style.mode,
+    crop: clampCropTransform(style.crop),
+  };
+}
+
+export function cloneCardStyleForSlot<TSource>(
+  copied: CopiedCardStyle<TSource>,
+): CardSlotStyle<TSource> {
+  return {
+    source: copied.source,
+    mode: copied.mode,
+    crop: clampCropTransform(copied.crop),
   };
 }
 

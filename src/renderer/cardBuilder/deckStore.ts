@@ -1,5 +1,7 @@
 import {
   clampCropTransform,
+  cloneCardStyleForSlot,
+  createCopiedCardStyle,
   DECK_CARD_H,
   DECK_CARD_W,
   DECK_SHEET_BACK_IDS,
@@ -8,6 +10,7 @@ import {
   type CardCropTransform,
   type CardFrameMode,
   type CardSlotDescriptor,
+  type CopiedCardStyle,
 } from '../../core/cardBuilder';
 import type { ParsedCardsLibrary } from '../../pe';
 import { getSharedDefaultCardAtlas, type CardAtlas } from '../solitaire';
@@ -25,6 +28,7 @@ export interface SlotEditorSummary {
   readonly activeHasCustom: boolean;
   readonly activeMode: CardFrameMode;
   readonly activeZoom: number;
+  readonly copiedSourceSlotId: number | null;
 }
 
 function bitmapToExactSourceCanvas(
@@ -81,6 +85,7 @@ export class CardDeckDraftStore {
   );
   private readonly entries = new Map<number, SlotEditEntry>();
   private readonly sprites = new Map<number, HTMLCanvasElement>();
+  private copiedStyle: CopiedCardStyle<SourceCardImage> | null = null;
 
   getSlot(slotId: number): CardSlotDescriptor {
     return this.slotById.get(slotId) ?? this.allSlots[0]!;
@@ -122,7 +127,35 @@ export class CardDeckDraftStore {
       activeHasCustom: Boolean(entry),
       activeMode: entry?.mode ?? 'framed',
       activeZoom: entry?.crop.zoom ?? 1,
+      copiedSourceSlotId: this.copiedStyle?.sourceSlotId ?? null,
     };
+  }
+
+  getCopiedStyleSourceId(): number | null {
+    return this.copiedStyle?.sourceSlotId ?? null;
+  }
+
+  copySlotStyle(slotId: number): boolean {
+    const entry = this.entries.get(slotId);
+    if (!entry) {
+      return false;
+    }
+    this.copiedStyle = createCopiedCardStyle(slotId, entry);
+    return true;
+  }
+
+  pasteSlotStyle(targetSlotId: number): boolean {
+    if (!this.copiedStyle || !this.slotById.has(targetSlotId)) {
+      return false;
+    }
+    const cloned = cloneCardStyleForSlot(this.copiedStyle);
+    this.entries.set(targetSlotId, {
+      source: cloned.source,
+      mode: cloned.mode,
+      crop: cloned.crop,
+    });
+    this.recomposeSlot(targetSlotId);
+    return true;
   }
 
   getControllerState(slotId: number): CropControllerState {
@@ -236,11 +269,13 @@ export class CardDeckDraftStore {
   resetAll(): void {
     this.entries.clear();
     this.sprites.clear();
+    this.copiedStyle = null;
   }
 
   importLibrary(parsed: ParsedCardsLibrary): void {
     this.entries.clear();
     this.sprites.clear();
+    this.copiedStyle = null;
 
     for (const slot of this.allSlots) {
       const bmp =

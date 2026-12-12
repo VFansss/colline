@@ -23,6 +23,8 @@
 | <a href="media/screenshots/screenshot-1.png"><img src="media/screenshots/screenshot-1.png" width="420" alt="Solitaire open alongside the vertical CollineOS Start menu and taskbar" /></a> | <a href="media/screenshots/screenshot-2.png"><img src="media/screenshots/screenshot-2.png" width="420" alt="Minesweeper and Flower Field running side-by-side sharing one core engine and window shell" /></a> |
 | FreeCell (Game #1) | Hearts 4-Player Table |
 | <a href="media/screenshots/screenshot-3.png"><img src="media/screenshots/screenshot-3.png" width="420" alt="FreeCell mid-game showing procedural 71x96 cards and pixel-art King box" /></a> | <a href="media/screenshots/screenshot-4.png"><img src="media/screenshots/screenshot-4.png" width="420" alt="Hearts 4-player table mid-trick with centered card pinwheel and status bar" /></a> |
+| Deck Builder (PNG Custom Decks) | Display Properties (Large Cards & Power Sun) |
+| <a href="media/screenshots/screenshot-5.png"><img src="media/screenshots/screenshot-5.png" width="420" alt="CollineOS Deck Builder customizing King of Hearts and card backs with live 1:1 preview" /></a> | <a href="media/screenshots/screenshot-6.png"><img src="media/screenshots/screenshot-6.png" width="420" alt="CollineOS Display Properties window with live CRT preview, Large cards mode, and Power Sun badge" /></a> |
 
 <p align="center"><sub>Screenshots of <b>colline</b> running in the browser with 100% original built-in procedural HTML5 Canvas 2D graphics. Click any image to view full size.</sub></p>
 
@@ -44,6 +46,26 @@
 > An optional **Bring Your Own Resource (BYOR)** loader lets you load or drop either a CollineOS PNG deck poster or your own local `cards.dll` onto Solitaire, FreeCell, Hearts, or Spider to render custom card decks strictly in browser memory (`Canvas` / `ArrayBuffer` / `DataView`) with zero server upload.
 >
 > **colline** is an unofficial, independent open-source preservation and hobby project and is not affiliated with, sponsored by, or endorsed by any third-party software vendor or rights holder.
+
+---
+
+## Table of Contents
+
+- [Included Games](#included-games)
+- [CollineOS Desktop & Features](#collineos-desktop--features)
+- [How to Play](#how-to-play)
+- [BYOR (Bring Your Own Resource) — Deck Builder & Loader](#byor-bring-your-own-resource--deck-builder--loader)
+  - [Creating a Custom Deck (Deck Builder Tutorial)](#creating-a-custom-deck-deck-builder-tutorial)
+  - [Loading a Custom Deck (Deck Loader Tutorial — PNG & cards.dll)](#loading-a-custom-deck-deck-loader-tutorial--png--cardsdll)
+- [Saved Settings & Persistence](#saved-settings--persistence)
+- [Architecture & Project Goals](#architecture--project-goals)
+- [Building & Development](#building--development)
+- [Controls & Shortcuts](#controls--shortcuts)
+  - [Desktop Keyboard & Mouse](#desktop-keyboard--mouse)
+  - [Mobile & Touch Ergonomics](#mobile--touch-ergonomics)
+- [Support / Sponsor](#support--sponsor)
+- [Third-Party Libraries & Acknowledgements](#third-party-libraries--acknowledgements)
+- [Documentation](#documentation)
 
 ---
 

@@ -2,13 +2,15 @@ name: CI
 
 on:
   push:
-    branches-ignore:
-      - master
+    branches:
+      - '**'
     tags-ignore:
       - '**'
     paths-ignore:
       - '**.md'
       - 'docs/**'
+      - 'media/**'
+      - '.github/FUNDING.yml'
   pull_request:
     branches:
       - master
