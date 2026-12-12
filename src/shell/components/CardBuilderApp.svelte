@@ -79,11 +79,17 @@
   let activeMode = $state<CardFrameMode>('framed');
   let activeZoom = $state<number>(1);
   let activeHasCustom = $state<boolean>(false);
+  let copiedStyleSourceId = $state<number | null>(null);
   let exportPreview = $state.raw<ExportPreviewState | null>(null);
 
   let selectedSlot = $derived<CardSlotDescriptor>(store.getSlot(selectedSlotId));
   let selectedSlotIndex = $derived(store.getSlotIndex(selectedSlotId));
   let selectedSlotLabel = $derived(formatSlotLabel(selectedSlot));
+  let copiedStyleSourceCode = $derived<string | null>(
+    copiedStyleSourceId !== null
+      ? formatShortCode(store.getSlot(copiedStyleSourceId))
+      : null,
+  );
 
   const slotRows = $derived([
     {
@@ -170,6 +176,7 @@
     activeHasCustom = summary.activeHasCustom;
     activeMode = summary.activeMode;
     activeZoom = summary.activeZoom;
+    copiedStyleSourceId = summary.copiedSourceSlotId;
   }
 
   function syncCropController(slotId = selectedSlotId): void {
@@ -235,6 +242,18 @@
     if (!store.applyBackToAll(selectedSlotId)) return;
     commitDeckChange();
     showNotice(m.cb_status_applied_all_backs());
+  }
+
+  function handleCopyStyle(): void {
+    if (!store.copySlotStyle(selectedSlotId)) return;
+    syncEditorFieldsForSlot(selectedSlotId);
+    showNotice(m.cb_status_copied_style({ label: selectedSlotLabel }));
+  }
+
+  function handlePasteStyle(): void {
+    if (!store.pasteSlotStyle(selectedSlotId)) return;
+    commitDeckChange();
+    showNotice(m.cb_status_pasted_style({ label: selectedSlotLabel }));
   }
 
   function handleResetSelectedCard(): void {
@@ -476,7 +495,7 @@
         actualSizeCanvas: actualSizeCanvasEl,
         defaultAtlas: store.defaultAtlas,
         onCropLiveChange: (crop) => {
-          activeZoom = crop.zoom;
+          activeZoom = store.setSlotCrop(selectedSlotId, crop, false);
         },
         onCommit: (crop) => {
           commitCropForSelectedSlot(crop);
@@ -743,14 +762,48 @@
             {/if}
           </div>
 
-          <div class="cb-actual-box">
-            <span class="cb-actual-label">{m.cb_actual_size_label()}</span>
-            <canvas
-              {@attach attachActualSizeCanvas}
-              class="cb-actual-canvas"
-              width={DECK_CARD_W}
-              height={DECK_CARD_H}
-            ></canvas>
+          <div class="cb-stage-side">
+            <div class="cb-actual-box">
+              <span class="cb-actual-label">{m.cb_actual_size_label()}</span>
+              <canvas
+                {@attach attachActualSizeCanvas}
+                class="cb-actual-canvas"
+                width={DECK_CARD_W}
+                height={DECK_CARD_H}
+              ></canvas>
+            </div>
+
+            <div class="cb-style-actions">
+              <button
+                type="button"
+                class="win2k-btn cb-style-btn"
+                data-cb-copy-style
+                disabled={!activeHasCustom}
+                title={m.cb_copy_style_title()}
+                onclick={handleCopyStyle}
+              >
+                {m.cb_copy_style_btn()}
+              </button>
+              <button
+                type="button"
+                class="win2k-btn cb-style-btn"
+                data-cb-paste-style
+                disabled={copiedStyleSourceCode === null}
+                title={
+                  copiedStyleSourceCode !== null
+                    ? m.cb_paste_style_title_from({ code: copiedStyleSourceCode })
+                    : m.cb_paste_style_title_empty()
+                }
+                onclick={handlePasteStyle}
+              >
+                {m.cb_paste_style_btn()}
+              </button>
+              {#if copiedStyleSourceCode !== null}
+                <span class="cb-style-badge" data-cb-copied-badge>
+                  {m.cb_copied_style_badge({ code: copiedStyleSourceCode })}
+                </span>
+              {/if}
+            </div>
           </div>
         </div>
 

@@ -4,6 +4,8 @@ export type {
   CardFrameMode,
   CardSlotDescriptor,
   CardSlotKind,
+  CardSlotStyle,
+  CopiedCardStyle,
   PixelRect,
   SourceCropRect,
 } from './types';
@@ -37,7 +39,9 @@ export {
   FACE_FRAMED_ART_RECT,
   FULL_BLEED_ART_RECT,
   clampCropTransform,
+  cloneCardStyleForSlot,
   computeCropDrawRect,
+  createCopiedCardStyle,
   detectByorFileKind,
   getAllCardSlots,
   getArtRectForSlot,

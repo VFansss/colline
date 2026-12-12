@@ -34,3 +34,14 @@ export interface SourceCropRect {
 }
 
 export type ByorFileKind = 'pe' | 'image' | 'unknown';
+
+export interface CardSlotStyle<TSource = unknown> {
+  readonly source: TSource;
+  readonly mode: CardFrameMode;
+  readonly crop: CardCropTransform;
+}
+
+export interface CopiedCardStyle<TSource = unknown>
+  extends CardSlotStyle<TSource> {
+  readonly sourceSlotId: number;
+}

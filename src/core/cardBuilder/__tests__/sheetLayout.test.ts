@@ -20,7 +20,9 @@ import {
   FACE_FRAMED_ART_RECT,
   FULL_BLEED_ART_RECT,
   clampCropTransform,
+  cloneCardStyleForSlot,
   computeCropDrawRect,
+  createCopiedCardStyle,
   detectByorFileKind,
   getAllCardSlots,
   getArtRectForSlot,
@@ -210,5 +212,57 @@ describe('cardBuilder sheetLayout', () => {
     expect(sanitizeDeckFileName('  Custom_Deck.PNG  ')).toBe('custom_deck.png');
     expect(sanitizeDeckFileName('   ...   ')).toBe('colline-deck.png');
     expect(sanitizeDeckFileName('')).toBe('colline-deck.png');
+  });
+
+  it('creates and clones card styles independently with clamped crops and identical draw rects', () => {
+    const sharedSource = { tag: 'king-photo' };
+    const sourceCrop = { zoom: 99, offsetX: -2.5, offsetY: 0.4 };
+    const copied = createCopiedCardStyle(39, {
+      source: sharedSource,
+      mode: 'framed',
+      crop: sourceCrop,
+    });
+
+    expect(copied.sourceSlotId).toBe(39);
+    expect(copied.source).toBe(sharedSource);
+    expect(copied.mode).toBe('framed');
+    expect(copied.crop).toEqual({ zoom: 4, offsetX: -1, offsetY: 0.4 });
+    expect(copied.crop).not.toBe(sourceCrop);
+
+    const pastedA = cloneCardStyleForSlot(copied);
+    const pastedB = cloneCardStyleForSlot(copied);
+
+    expect(pastedA.source).toBe(sharedSource);
+    expect(pastedB.source).toBe(sharedSource);
+    expect(pastedA.mode).toBe('framed');
+    expect(pastedB.mode).toBe('framed');
+    expect(pastedA.crop).toEqual(copied.crop);
+    expect(pastedA.crop).not.toBe(copied.crop);
+    expect(pastedB.crop).not.toBe(pastedA.crop);
+
+    // Mutating one pasted crop object must not affect the copied snapshot or sibling copies
+    (pastedA.crop as { zoom: number; offsetX: number }).zoom = 1.25;
+    (pastedA.crop as { zoom: number; offsetX: number }).offsetX = 0.8;
+    expect(copied.crop).toEqual({ zoom: 4, offsetX: -1, offsetY: 0.4 });
+    expect(pastedB.crop).toEqual({ zoom: 4, offsetX: -1, offsetY: 0.4 });
+
+    // Two distinct face slots sharing the cloned style yield identical source crop rectangles
+    const artRectA = getArtRectForSlot('face', pastedA.mode);
+    const artRectB = getArtRectForSlot('face', pastedB.mode);
+    const drawRectCopied = computeCropDrawRect(
+      1280,
+      960,
+      artRectA.w,
+      artRectA.h,
+      copied.crop,
+    );
+    const drawRectCloned = computeCropDrawRect(
+      1280,
+      960,
+      artRectB.w,
+      artRectB.h,
+      pastedB.crop,
+    );
+    expect(drawRectCloned).toEqual(drawRectCopied);
   });
 });
