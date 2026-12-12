@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '../../paraglide/messages';
+  import { formatAppVersion } from '../version';
 
   interface Props {
     onClose: () => void;
@@ -29,6 +30,19 @@
     >
       {m.about_github_label()}
     </a>
+
+    <a
+      class="about-sponsor-link"
+      href="https://paypal.me/VFansss"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {m.about_sponsor_label()}
+    </a>
+
+    <p class="about-version">
+      {m.about_version({ version: formatAppVersion() })}
+    </p>
   </div>
 
   <div class="about-fullscreen-footer">

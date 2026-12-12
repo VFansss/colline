@@ -2,6 +2,7 @@ import type { GlobalUiSettings, WindowBounds, WindowPref } from '../storage';
 
 export const LANGUAGE_WINDOW_ID = 'language';
 export const DISPLAY_WINDOW_ID = 'display';
+export const CARD_BUILDER_WINDOW_ID = 'card-builder';
 
 export interface DesktopWindowState {
   readonly id: string;
@@ -107,6 +108,15 @@ export function createDesktopState(
     minimized: false,
     maximized: displayPref?.maximized ?? false,
     ...buildPrefFields(displayPref),
+  };
+
+  const cardBuilderPref = globalSettings.windowPrefs[CARD_BUILDER_WINDOW_ID];
+  windows[CARD_BUILDER_WINDOW_ID] = {
+    id: CARD_BUILDER_WINDOW_ID,
+    open: false,
+    minimized: false,
+    maximized: cardBuilderPref?.maximized ?? false,
+    ...buildPrefFields(cardBuilderPref),
   };
 
   for (const gameId of gameIds) {
@@ -260,7 +270,8 @@ export function launchWindow(
     !win.open &&
     Boolean(options?.defaultMaximized) &&
     id !== LANGUAGE_WINDOW_ID &&
-    id !== DISPLAY_WINDOW_ID;
+    id !== DISPLAY_WINDOW_ID &&
+    id !== CARD_BUILDER_WINDOW_ID;
 
   return {
     ...state,

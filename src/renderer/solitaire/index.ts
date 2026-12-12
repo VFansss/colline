@@ -11,7 +11,12 @@ export {
 export type { BackId, CardAtlas } from './atlas';
 export { createByorCardAtlas } from './byorAtlas';
 export {
+  loadCardsPackageFromFile,
+  loadDeckSheetFromBuffer,
+} from './deckSheetLoader';
+export {
   createDefaultCardAtlas,
+  drawCardCornerIndices,
   getSharedDefaultCardAtlas,
 } from './defaultDeck';
 export type { DefaultDeckOptions } from './defaultDeck';

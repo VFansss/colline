@@ -1,5 +1,6 @@
 export type { DesktopState, DesktopWindowState } from './windowManager';
 export {
+  CARD_BUILDER_WINDOW_ID,
   DISPLAY_WINDOW_ID,
   LANGUAGE_WINDOW_ID,
   closeAboutOverlay,

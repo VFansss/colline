@@ -4,6 +4,7 @@
   import type { Locale } from '../../paraglide/runtime';
   import type { GameId } from '../desktop/registry';
   import {
+    drawCardBuilderIcon,
     drawCollineStartIcon,
     drawDisplayIcon,
     drawGlobeIcon,
@@ -24,6 +25,9 @@
     displayOpen: boolean;
     displayMinimized: boolean;
     displayFocused: boolean;
+    cardBuilderOpen: boolean;
+    cardBuilderMinimized: boolean;
+    cardBuilderFocused: boolean;
     languageOpen: boolean;
     languageMinimized: boolean;
     languageFocused: boolean;
@@ -31,6 +35,7 @@
     activeLocale: Locale;
     onToggleStartMenu: () => void;
     onSelectDisplay: () => void;
+    onSelectCardBuilder: () => void;
     onSelectLanguage: () => void;
     onSelectGame: (id: GameId) => void;
   }
@@ -40,6 +45,9 @@
     displayOpen,
     displayMinimized,
     displayFocused,
+    cardBuilderOpen,
+    cardBuilderMinimized,
+    cardBuilderFocused,
     languageOpen,
     languageMinimized,
     languageFocused,
@@ -47,6 +55,7 @@
     activeLocale,
     onToggleStartMenu,
     onSelectDisplay,
+    onSelectCardBuilder,
     onSelectLanguage,
     onSelectGame,
   }: Props = $props();
@@ -120,6 +129,29 @@
           aria-hidden="true"
         ></canvas>
         <span>{m.display_taskbar_title()}</span>
+      </button>
+    {/if}
+
+    {#if cardBuilderOpen}
+      <button
+        type="button"
+        data-taskbar-app="card-builder"
+        class={[
+          'taskbar-app-btn',
+          { 'is-active': !cardBuilderMinimized && cardBuilderFocused },
+        ]}
+        aria-pressed={!cardBuilderMinimized && cardBuilderFocused}
+        title={m.cb_app_title()}
+        onclick={onSelectCardBuilder}
+      >
+        <canvas
+          {@attach drawCardBuilderIcon}
+          class="title-icon"
+          width="16"
+          height="16"
+          aria-hidden="true"
+        ></canvas>
+        <span>{m.cb_taskbar_title()}</span>
       </button>
     {/if}
 

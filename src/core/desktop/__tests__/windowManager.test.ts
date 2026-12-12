@@ -4,6 +4,7 @@ import {
   DEFAULT_GLOBAL_UI_SETTINGS,
 } from '../../storage';
 import {
+  CARD_BUILDER_WINDOW_ID,
   DISPLAY_WINDOW_ID,
   LANGUAGE_WINDOW_ID,
   closeAboutOverlay,
@@ -52,6 +53,7 @@ describe('Desktop windowManager', () => {
     expect(state.windows.freecell?.open).toBe(false);
     expect(state.windows[LANGUAGE_WINDOW_ID]?.open).toBe(false);
     expect(state.windows[DISPLAY_WINDOW_ID]?.open).toBe(false);
+    expect(state.windows[CARD_BUILDER_WINDOW_ID]?.open).toBe(false);
   });
 
   it('reopens closed games when clicked in the taskbar and updates zOrder', () => {
@@ -126,6 +128,7 @@ describe('Desktop windowManager', () => {
     expect(extractWindowPrefs(state)).toEqual({
       language: { maximized: false },
       display: { maximized: false },
+      'card-builder': { maximized: false },
       solitaire: { maximized: true },
     });
 
@@ -225,6 +228,7 @@ describe('Desktop windowManager', () => {
     expect(extractWindowPrefs(state)).toEqual({
       language: { maximized: false, x: 300, y: 140 },
       display: { maximized: false },
+      'card-builder': { maximized: false },
       solitaire: { maximized: true, x: 80, y: 24, width: 640, height: 460 },
       minesweeper: {
         maximized: false,
@@ -261,6 +265,9 @@ describe('Desktop windowManager', () => {
     state = launchWindow(state, DISPLAY_WINDOW_ID, { defaultMaximized: true });
     expect(state.windows[DISPLAY_WINDOW_ID]?.open).toBe(true);
     expect(state.windows[DISPLAY_WINDOW_ID]?.maximized).toBe(false);
+    state = launchWindow(state, CARD_BUILDER_WINDOW_ID, { defaultMaximized: true });
+    expect(state.windows[CARD_BUILDER_WINDOW_ID]?.open).toBe(true);
+    expect(state.windows[CARD_BUILDER_WINDOW_ID]?.maximized).toBe(false);
 
     // If an already-open game was restored un-maximized during session, launching again preserves its restore state
     state = toggleMaximizeWindow(state, 'hearts');

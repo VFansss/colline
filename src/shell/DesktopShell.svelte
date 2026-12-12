@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    CARD_BUILDER_WINDOW_ID,
     DISPLAY_WINDOW_ID,
     LANGUAGE_WINDOW_ID,
     closeAboutOverlay,
@@ -21,6 +22,7 @@
   import type { DisplaySettings, WindowBounds } from '../core/storage';
   import { m } from '../paraglide/messages';
   import AboutApp from './components/AboutApp.svelte';
+  import CardBuilderApp from './components/CardBuilderApp.svelte';
   import DisplayApp from './components/DisplayApp.svelte';
   import LanguageApp from './components/LanguageApp.svelte';
   import StartMenu from './components/StartMenu.svelte';
@@ -67,6 +69,7 @@
   let spiderWin = $derived(desktop.windows.spider);
   let langWin = $derived(desktop.windows[LANGUAGE_WINDOW_ID]);
   let displayWin = $derived(desktop.windows[DISPLAY_WINDOW_ID]);
+  let cardBuilderWin = $derived(desktop.windows[CARD_BUILDER_WINDOW_ID]);
 
   let taskbarGames = $derived<TaskbarGameItem[]>(
     GAME_REGISTRY.map((def) => {
@@ -131,6 +134,11 @@
     desktop = launchWindow(desktop, DISPLAY_WINDOW_ID);
   }
 
+  function handleLaunchCardBuilderFromMenu(): void {
+    startMenuOpen = false;
+    desktop = launchWindow(desktop, CARD_BUILDER_WINDOW_ID);
+  }
+
   function handleLaunchLanguageFromMenu(): void {
     startMenuOpen = false;
     desktop = launchWindow(desktop, LANGUAGE_WINDOW_ID);
@@ -173,6 +181,11 @@
     desktop = selectTaskbarWindow(desktop, DISPLAY_WINDOW_ID);
   }
 
+  function handleSelectCardBuilderTask(): void {
+    startMenuOpen = false;
+    desktop = selectTaskbarWindow(desktop, CARD_BUILDER_WINDOW_ID);
+  }
+
   function handleSelectLanguageTask(): void {
     startMenuOpen = false;
     desktop = selectTaskbarWindow(desktop, LANGUAGE_WINDOW_ID);
@@ -193,7 +206,7 @@
   }
 
   function handleGlobalKeyDown(e: KeyboardEvent): void {
-    if (e.key !== 'Escape') {
+    if (e.key !== 'Escape' || e.defaultPrevented) {
       return;
     }
     if (desktop.aboutOpen) {
@@ -222,6 +235,16 @@
       desktop.focusedId === DISPLAY_WINDOW_ID
     ) {
       desktop = closeWindow(desktop, DISPLAY_WINDOW_ID);
+      return;
+    }
+    const curCardBuilder = desktop.windows[CARD_BUILDER_WINDOW_ID];
+    if (
+      curCardBuilder &&
+      curCardBuilder.open &&
+      !curCardBuilder.minimized &&
+      desktop.focusedId === CARD_BUILDER_WINDOW_ID
+    ) {
+      desktop = closeWindow(desktop, CARD_BUILDER_WINDOW_ID);
     }
   }
 </script>
@@ -437,6 +460,33 @@
       />
     {/if}
 
+    {#if cardBuilderWin?.open}
+      <CardBuilderApp
+        focused={desktop.focusedId === CARD_BUILDER_WINDOW_ID}
+        minimized={cardBuilderWin.minimized}
+        maximized={cardBuilderWin.maximized}
+        bounds={getWindowBounds(cardBuilderWin)}
+        zIndex={getWindowZIndex(desktop, CARD_BUILDER_WINDOW_ID)}
+        aboutOpen={desktop.aboutOpen}
+        onFocus={() => {
+          startMenuOpen = false;
+          desktop = focusWindow(desktop, CARD_BUILDER_WINDOW_ID);
+        }}
+        onMinimize={() => {
+          desktop = minimizeWindow(desktop, CARD_BUILDER_WINDOW_ID);
+        }}
+        onToggleMaximize={() => {
+          desktop = toggleMaximizeWindow(desktop, CARD_BUILDER_WINDOW_ID);
+          persistDesktopPrefs(desktop);
+        }}
+        onCommitBounds={(b) =>
+          handleCommitWindowBounds(CARD_BUILDER_WINDOW_ID, b)}
+        onClose={() => {
+          desktop = closeWindow(desktop, CARD_BUILDER_WINDOW_ID);
+        }}
+      />
+    {/if}
+
     {#if langWin?.open && !langWin.minimized}
       <LanguageApp
         focused={desktop.focusedId === LANGUAGE_WINDOW_ID}
@@ -472,6 +522,7 @@
       {fullscreenSupported}
       onLaunchGame={handleLaunchGameFromMenu}
       onLaunchDisplay={handleLaunchDisplayFromMenu}
+      onLaunchCardBuilder={handleLaunchCardBuilderFromMenu}
       onToggleFullscreen={handleToggleFullscreenFromMenu}
       onLaunchLanguage={handleLaunchLanguageFromMenu}
       onOpenInfo={handleOpenInfoFromMenu}
@@ -483,6 +534,9 @@
     displayOpen={displayWin?.open ?? false}
     displayMinimized={displayWin?.minimized ?? false}
     displayFocused={desktop.focusedId === DISPLAY_WINDOW_ID}
+    cardBuilderOpen={cardBuilderWin?.open ?? false}
+    cardBuilderMinimized={cardBuilderWin?.minimized ?? false}
+    cardBuilderFocused={desktop.focusedId === CARD_BUILDER_WINDOW_ID}
     languageOpen={langWin?.open ?? false}
     languageMinimized={langWin?.minimized ?? false}
     languageFocused={desktop.focusedId === LANGUAGE_WINDOW_ID}
@@ -490,6 +544,7 @@
     {activeLocale}
     onToggleStartMenu={handleToggleStartMenu}
     onSelectDisplay={handleSelectDisplayTask}
+    onSelectCardBuilder={handleSelectCardBuilderTask}
     onSelectLanguage={handleSelectLanguageTask}
     onSelectGame={handleSelectGameTask}
   />

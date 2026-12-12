@@ -997,13 +997,13 @@ body.is-window-interacting * {
 
 @media (min-width: 616px) {
   .desktop-viewport.is-large-cards
-    .win2k-window:not(.is-maximized):not(.is-custom-size):not(.lang-window):not(.display-window):not(.minesweeper-window) {
+    .win2k-window:not(.is-maximized):not(.is-custom-size):not(.lang-window):not(.display-window):not(.card-builder-window):not(.minesweeper-window) {
     width: min(820px, 100%);
     height: min(550px, 100%);
   }
 
   .desktop-viewport.is-large-cards
-    .win2k-window:not(.is-maximized):not(.is-custom-size):not(.lang-window):not(.display-window):not(.minesweeper-window)
+    .win2k-window:not(.is-maximized):not(.is-custom-size):not(.lang-window):not(.display-window):not(.card-builder-window):not(.minesweeper-window)
     .client-area {
     width: 100%;
     height: auto;
@@ -1071,6 +1071,35 @@ body.is-window-interacting * {
 .about-github-link:focus-visible {
   outline: 1px dotted #ffc38b;
   outline-offset: 4px;
+}
+
+.about-sponsor-link {
+  margin-top: 12px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #d8833e;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.about-sponsor-link:hover,
+.about-sponsor-link:focus-visible {
+  color: #ffc38b;
+}
+
+.about-sponsor-link:focus-visible {
+  outline: 1px dotted #ffc38b;
+  outline-offset: 4px;
+}
+
+.about-version {
+  margin: 22px 0 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  color: #9c6230;
+  letter-spacing: 0.04em;
 }
 
 .about-fullscreen-footer {

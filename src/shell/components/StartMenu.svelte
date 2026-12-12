@@ -3,6 +3,7 @@
   import type { GameId } from '../desktop/registry';
   import {
     drawAboutIcon,
+    drawCardBuilderIcon,
     drawDisplayIcon,
     drawFullscreenIcon,
     drawGlobeIcon,
@@ -15,6 +16,7 @@
     fullscreenSupported: boolean;
     onLaunchGame: (id: GameId) => void;
     onLaunchDisplay: () => void;
+    onLaunchCardBuilder: () => void;
     onToggleFullscreen: () => void;
     onLaunchLanguage: () => void;
     onOpenInfo: () => void;
@@ -26,6 +28,7 @@
     fullscreenSupported,
     onLaunchGame,
     onLaunchDisplay,
+    onLaunchCardBuilder,
     onToggleFullscreen,
     onLaunchLanguage,
     onOpenInfo,
@@ -80,6 +83,23 @@
         aria-hidden="true"
       ></canvas>
       <span class="start-menu-label">{m.display_menu_label()}</span>
+    </button>
+
+    <button
+      type="button"
+      role="menuitem"
+      class="start-menu-item"
+      data-start-app="card-builder"
+      onclick={onLaunchCardBuilder}
+    >
+      <canvas
+        {@attach drawCardBuilderIcon}
+        class="start-menu-icon"
+        width="16"
+        height="16"
+        aria-hidden="true"
+      ></canvas>
+      <span class="start-menu-label">{m.cb_menu_label()}</span>
     </button>
 
     <button
