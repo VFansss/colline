@@ -235,16 +235,6 @@
       desktop.focusedId === DISPLAY_WINDOW_ID
     ) {
       desktop = closeWindow(desktop, DISPLAY_WINDOW_ID);
-      return;
-    }
-    const curCardBuilder = desktop.windows[CARD_BUILDER_WINDOW_ID];
-    if (
-      curCardBuilder &&
-      curCardBuilder.open &&
-      !curCardBuilder.minimized &&
-      desktop.focusedId === CARD_BUILDER_WINDOW_ID
-    ) {
-      desktop = closeWindow(desktop, CARD_BUILDER_WINDOW_ID);
     }
   }
 </script>
