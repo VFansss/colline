@@ -13,7 +13,6 @@
   } from '../../core/hearts';
   import type { WindowBounds } from '../../core/storage';
   import { m } from '../../paraglide/messages';
-  import { loadCardsDllFromBuffer } from '../../pe';
   import {
     DEFAULT_TABLE_H,
     DEFAULT_TABLE_W,
@@ -23,6 +22,7 @@
   import {
     createByorCardAtlas,
     getSharedDefaultCardAtlas,
+    loadCardsPackageFromFile,
     type CardAtlas,
   } from '../../renderer/solitaire';
   import { createWindowFrame } from '../desktop/windowFrame';
@@ -386,8 +386,7 @@
 
   async function handleLoadDllFile(file: File): Promise<void> {
     try {
-      const buffer = await file.arrayBuffer();
-      const parsed = loadCardsDllFromBuffer(buffer);
+      const parsed = await loadCardsPackageFromFile(file);
       const nextAtlas = createByorCardAtlas(parsed, getSharedDefaultCardAtlas(false));
       customAtlas = nextAtlas;
       renderer?.setAtlas(nextAtlas);

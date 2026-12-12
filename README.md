@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://vfansss.github.io/colline/"><img src="https://img.shields.io/badge/%E2%96%B6%20Play-in%20your%20browser-2EA838?style=for-the-badge" alt="Play in your browser" /></a>
+  <a href="https://paypal.me/VFansss"><img src="https://img.shields.io/badge/Sponsor-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white" alt="Sponsor via PayPal" /></a>
 </p>
 
 <p align="center">
@@ -33,13 +34,14 @@
 | **License** | `AGPL-3.0-only` |
 | **Repository** | <https://github.com/VFansss/colline> |
 | **Live Web App** | <https://vfansss.github.io/colline/> |
+| **Support / Sponsor** | [VFansss' PayPal](https://paypal.me/VFansss) — Optional donation for CollineOS open-source development |
 | **Languages** | `Italiano` / `English` (live hot-switch, zero CDN) |
 | **Build Targets** | `dist/web-site/` (static web) & `dist/web-standalone/index.html` (offline single-file) |
 
 > [!IMPORTANT]
 > **Legal & Originality Notice**: This repository contains **zero proprietary assets, binaries, bitmaps, icons, fonts, or audio files**. Every game runs out of the box using 100% original procedural Canvas 2D sprites, card artwork, and WebAudio synthesis written from scratch from black-box behavioral and visual specifications (`docs/SPEC_*.md`).
 >
-> An optional **Bring Your Own Resource (BYOR)** loader lets you drop your own local `cards.dll` onto Solitaire, FreeCell, Hearts, or Spider to render custom card decks strictly in browser memory (`ArrayBuffer` / `DataView`) with zero server upload.
+> An optional **Bring Your Own Resource (BYOR)** loader lets you load or drop either a CollineOS PNG deck poster or your own local `cards.dll` onto Solitaire, FreeCell, Hearts, or Spider to render custom card decks strictly in browser memory (`Canvas` / `ArrayBuffer` / `DataView`) with zero server upload.
 >
 > **colline** is an unofficial, independent open-source preservation and hobby project and is not affiliated with, sponsored by, or endorsed by any third-party software vendor or rights holder.
 
@@ -63,11 +65,12 @@ All six titles are built in, immediately playable offline or online, and localiz
 ## CollineOS Desktop & Features
 
 - **Multi-Window Desktop Shell**: Run multiple games concurrently on the `#008080` teal workspace with unified `zOrder` focus management, **Minimize** (preserves full game state and Canvas surface), **Maximize / Restore** (persisted per window), and **Close**.
-- **Vertical CollineOS Start Menu**: Classic bottom-left **Start** button with the pixel-art CollineOS hills emblem opening a popup menu with a vertical `CollineOS` side stripe, all 6 games, **Fullscreen**, **Language**, a separator, and **Info**.
+- **Vertical CollineOS Start Menu**: Classic bottom-left **Start** button with the pixel-art CollineOS hills emblem opening a popup menu with a vertical `CollineOS` side stripe, all 6 games, **Display...** (live CRT preview, **Large cards mode** with bold indices and up to `1.5×` zoom, and **Start maximized by default**), **Deck Builder...**, **Fullscreen**, **Language**, a separator, and **Info**.
+- **Deck Builder (`Deck Builder...`)**: Built-in wide desktop studio for creating, cropping, previewing, and exporting shareable `1011×636` CollineOS-signed PNG deck posters directly in the browser (usable on smaller viewports too, with a desktop-recommended tip).
 - **Browser Fullscreen Toggle**: Start menu toggle wired to the Fullscreen API (`requestFullscreen` / `exitFullscreen` plus vendor-prefixed fallbacks), synchronized with `fullscreenchange` events and cleanly disabled when unsupported by the host browser.
 - **Running-Only Taskbar & Sunken Tray**: The bottom taskbar displays only currently open windows (active/focused window rendered depressed). Minimized games restore or minimize on taskbar toggle; closed games disappear until relaunched from **Start**. The sunken right tray houses a quick `IT`/`EN` toggle button and a minute-aligned **Tray Clock** (`Intl.DateTimeFormat`, automatically paused via `visibilitychange` when the tab is hidden).
 - **Zero-Reset Live i18n (`IT` / `EN`)**: Auto-detects the initial browser language (`it*` → Italian, otherwise English) and compiles translations offline via Paraglide JS (zero CDN fetches, compatible with `file://` standalone builds). Switching languages from the **Language** app or tray applies immediately across menus, title bars, dialogs, and status bars without resetting active games.
-- **Classic Shutdown Info Screen**: Clicking **Info** opens a `#000000` full-viewport retro shutdown screen with amber typography, repository link, and **Back** button (`Esc` also dismisses it).
+- **Classic Shutdown Info Screen**: Clicking **Info** opens a `#000000` full-viewport retro shutdown screen displaying the repository link, an optional PayPal support link, the build-injected CollineOS version number, and the **Back** button (`Esc` also dismisses it).
 - **Responsive Desktop & Mobile UX**: Desktop preserves crisp `1:1` integer Canvas layout (`ctx.imageSmoothingEnabled = false`); narrow viewports (`<= 615 px`) and coarse touch devices automatically adapt window sizing and enable touch-first ergonomics.
 
 ---
@@ -80,19 +83,45 @@ All six titles are built in, immediately playable offline or online, and localiz
 
 ---
 
-## BYOR (Bring Your Own Resource) — Custom Card Decks
+## BYOR (Bring Your Own Resource) — Deck Builder & Loader
 
-**Solitaire**, **FreeCell**, **Hearts**, and **Spider** share a client-side PE resource loader (`src/pe/`) and `createByorCardAtlas` (`src/renderer/solitaire/byorAtlas.ts`) so a loaded deck can replace the built-in procedural cards completely in browser memory:
+**Solitaire**, **FreeCell**, **Hearts**, and **Spider** share a client-side card loader (`loadCardsPackageFromFile` in [`src/renderer/solitaire/deckSheetLoader.ts`](src/renderer/solitaire/deckSheetLoader.ts), [`src/pe/`](src/pe/), and [`src/renderer/solitaire/byorAtlas.ts`](src/renderer/solitaire/byorAtlas.ts)) so custom decks created in **Deck Builder** or loaded from external `cards.dll` files replace the built-in procedural cards completely in browser memory with zero server uploads.
 
-- **How to load**: Drag and drop a `cards.dll` file directly onto any card game window, or use the file picker inside **Game → Deck...** (Solitaire / Spider), **Game → Load cards.dll...** (FreeCell), or **Game → Options...** (Hearts). Click **Restore default** at any time to revert to the built-in `71×96` procedural deck.
-- **Zero uploads, strict validation**: The file is read via `File.arrayBuffer()` into an in-memory `ArrayBuffer` and parsed via bounded `DataView` reads (`extractBitmapResources` in [`src/pe/peResources.ts`](src/pe/peResources.ts), capped at 96 PE sections, 4,096 resource entries, and 8 MiB per resource).
-- **Supported PE & DIB formats**: Parses both **PE32** (`0x10B`) and **PE32+** (`0x20B`) `.rsrc` directories (`RT_BITMAP = 2`) and decodes uncompressed and compressed DIBs (`1`, `4`, `8`, `16`, `24`, `32` bpp; `BI_RGB`, `BI_BITFIELDS`, `BI_RLE8`, `BI_RLE4`; `BITMAPCOREHEADER` & `BITMAPINFOHEADER`, max `2048×2048`) with 2 px rounded corner masking applied cleanly.
-- **Resource ID Map**:
-  - `1..13`: Clubs (`A..K`) — required
-  - `14..26`: Diamonds (`A..K`) — required
-  - `27..39`: Hearts (`A..K`) — required
-  - `40..52`: Spades (`A..K`) — required
-  - `54..65`: 12 optional card backs (built-in procedural backs are kept as fallbacks when absent)
+### Creating a Custom Deck (Deck Builder Tutorial)
+
+1. Open **Start → Deck Builder...** (designed for wide desktop windows; mobile viewports show a desktop-recommended notice and stack vertically).
+2. Enter a **Deck name** at the top (used on the poster title bar and as the sanitized export filename).
+3. Click any card in the left `13×5` grid (`52` card faces + `12` backs). Any slot you leave untouched automatically keeps the built-in classic card artwork.
+4. Add an image to the selected slot using whichever method is quickest:
+   - **Paste from the web**: right-click an image in your browser → **Copy image**, then click in the Deck Builder window and press **`Ctrl+V`** (or click **Paste (Ctrl+V)**). Copying image pixels bypasses website CORS restrictions.
+   - **Drag & drop / file picker**: drag an image file onto the crop preview canvas or click **Upload file...**.
+   - **Image URL**: paste an `http://` or `https://` image URL and click **Load** (note: if the remote site blocks cross-origin reads, use right-click *Copy image* + `Ctrl+V` instead).
+5. Frame your artwork on the `213×288` crop canvas while checking the live **In-game 1:1** (`71×96`) preview beside it:
+   - **Drag** inside the preview to pan and use the **mouse wheel** or **Zoom** slider (`100%–400%`) to scale; click **Center** to reset framing.
+   - Choose **Card style**: **Framed with suit** keeps crisp corner rank/suit indices around a centered artwork box so stacked cards stay readable during play; **Full image** fills the entire `71×96` card interior (default for backs).
+   - For card backs (`54–65`), click **Apply to all 12 backs** to copy the current back across every slot at once.
+6. Click **Preview & Export PNG** to generate the signed **`1011×636` CollineOS Deck Poster** (`renderDeckSheetPoster`):
+   - **Right-click the preview image → Copy image** (or click **Copy image**) to paste it straight into Telegram, Discord, or chat as a visual showcase of your deck.
+   - Click **Download PNG** to save it locally, or re-open any exported poster later via **Import PNG...** to continue editing all 64 slots at `1:1` fidelity.
+
+### Loading a Custom Deck (Deck Loader Tutorial — PNG & `cards.dll`)
+
+1. **Where to load**: Drag and drop either a **CollineOS PNG deck poster** (`.png`, `.jpg`, `.jpeg`, `.webp`) or a classic **`cards.dll`** file directly onto any **Solitaire**, **FreeCell**, **Hearts**, or **Spider** window, or open the file picker from:
+   - **Solitaire**: **Game → Deck...** → **Load deck (.png / .dll)...**
+   - **FreeCell**: **Game → Load deck (.png / .dll)...**
+   - **Hearts**: **Game → Options...** → **Load deck (.png / .dll)...**
+   - **Spider**: **Game → Deck / PNG / .dll...** → **Load deck (.png / .dll)...**
+2. **PNG poster verification & sharing tip**: When sharing over chat apps (e.g., Telegram or WhatsApp), sending the `.png` **as a file/document** preserves exact lossless `1011×636` pixels and transparency. Even if a chat app re-compresses it as a photo (`JPEG` / `WebP`), `loadDeckSheetFromBuffer` proportionally rescales, verifies the CollineOS title bar & 4-swatch signature (`validateDeckSheetSignature` within `±48` channel tolerance), and re-applies clean 2 px rounded card corners. Random non-deck images are rejected safely without altering the active deck.
+3. **Reset anytime**: Click **Restore default** inside the deck dialog to revert immediately to the built-in `71×96` procedural deck.
+4. **Classic `cards.dll` PE & DIB support (`src/pe/`)**:
+   - Read via `File.arrayBuffer()` into an in-memory `ArrayBuffer` and parsed via bounded `DataView` reads (`extractBitmapResources` in [`src/pe/peResources.ts`](src/pe/peResources.ts), capped at 96 PE sections, 4,096 resource entries, and 8 MiB per resource).
+   - Parses both **PE32** (`0x10B`) and **PE32+** (`0x20B`) `.rsrc` directories (`RT_BITMAP = 2`) and decodes `1`, `4`, `8`, `16`, `24`, `32` bpp DIBs (`BI_RGB`, `BI_BITFIELDS`, `BI_RLE8`, `BI_RLE4`; `BITMAPCOREHEADER` & `BITMAPINFOHEADER`, max `2048×2048`) with 2 px rounded corner masking.
+5. **Resource ID Map**:
+   - `1..13`: Clubs (`A..K`) — required
+   - `14..26`: Diamonds (`A..K`) — required
+   - `27..39`: Hearts (`A..K`) — required
+   - `40..52`: Spades (`A..K`) — required
+   - `54..65`: 12 optional card backs (built-in procedural backs are kept as fallbacks when absent)
 
 ---
 
@@ -193,6 +222,14 @@ Individual build scripts and CI verification:
 
 ---
 
+## Support / Sponsor
+
+If you enjoy **colline** / **CollineOS** and want to support ongoing open-source development, you can use the GitHub **Sponsor** button (configured in [`.github/FUNDING.yml`](.github/FUNDING.yml)) or **[VFansss' PayPal](https://paypal.me/VFansss)**.
+
+Contributions are strictly optional support for `colline` open-source development only — there are no locked features, paywalls, or proprietary rewards, and this project is not affiliated with any third-party software vendor.
+
+---
+
 ## Third-Party Libraries & Acknowledgements
 
 `colline` is built with the following open-source tools and libraries (all versions tracked in [`package.json`](package.json)):
@@ -217,4 +254,5 @@ Individual build scripts and CI verification:
 - [`docs/SPEC_FREECELL.md`](docs/SPEC_FREECELL.md) — FreeCell behavioral, LCG seed, and Supermove specification
 - [`docs/SPEC_CUORI.md`](docs/SPEC_CUORI.md) — Hearts rules, passing cycle, AI, and layout specification
 - [`docs/SPEC_SPIDER.md`](docs/SPEC_SPIDER.md) — Spider rules, dual-deck layout, hints, and scoring specification
+- [`docs/SPEC_CARD_BUILDER.md`](docs/SPEC_CARD_BUILDER.md) — Deck Builder UX and `1011×636` CollineOS PNG Deck Sheet specification
 - [`media/README.md`](media/README.md) — Guide to brand SVGs, screenshots, and regenerating `social-preview.png`

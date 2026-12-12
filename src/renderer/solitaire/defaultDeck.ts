@@ -808,6 +808,20 @@ function drawCourtIllustration(
   ctx.fillRect(15, 47, 41, 1);
 }
 
+export function drawCardCornerIndices(
+  ctx: CanvasRenderingContext2D,
+  suit: Suit,
+  rank: Rank,
+  largePrint = false,
+): void {
+  const color = suit === 1 || suit === 2 ? '#FF0000' : '#000000';
+  if (largePrint) {
+    drawLargeCornerIndices(ctx, rank, suit, color);
+  } else {
+    drawCornerIndices(ctx, rank, suit, color);
+  }
+}
+
 function createCardFaceSprite(
   suit: Suit,
   rank: Rank,

@@ -12,11 +12,11 @@
   } from '../../core/solitaire';
   import type { WindowBounds } from '../../core/storage';
   import { m } from '../../paraglide/messages';
-  import { loadCardsDllFromBuffer } from '../../pe';
   import {
     SolitaireRenderer,
     createByorCardAtlas,
     getSharedDefaultCardAtlas,
+    loadCardsPackageFromFile,
     type CardAtlas,
   } from '../../renderer/solitaire';
   import DeckDialog from '../components/DeckDialog.svelte';
@@ -249,8 +249,7 @@
 
   async function handleLoadDllFile(file: File): Promise<void> {
     try {
-      const buffer = await file.arrayBuffer();
-      const parsed = loadCardsDllFromBuffer(buffer);
+      const parsed = await loadCardsPackageFromFile(file);
       const nextAtlas = createByorCardAtlas(parsed, getSharedDefaultCardAtlas(false));
       customAtlas = nextAtlas;
       renderer?.setAtlas(nextAtlas);

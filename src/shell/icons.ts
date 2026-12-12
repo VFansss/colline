@@ -180,3 +180,41 @@ export const drawDisplayIcon: Attachment<HTMLCanvasElement> = (canvas) => {
   ctx.fillStyle = '#00E040';
   ctx.fillRect(11, 10, 2, 1);
 };
+
+export const drawCardBuilderIcon: Attachment<HTMLCanvasElement> = (canvas) => {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, 16, 16);
+
+  // Classic white playing card silhouette
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(2, 1, 10, 13);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(3, 2, 8, 11);
+
+  // Crisp red heart pip inside card
+  ctx.fillStyle = '#D80000';
+  ctx.fillRect(5, 4, 2, 2);
+  ctx.fillRect(8, 4, 2, 2);
+  ctx.fillRect(5, 6, 5, 1);
+  ctx.fillRect(6, 7, 3, 1);
+  ctx.fillRect(7, 8, 1, 1);
+
+  // Diagonal blue/gold paintbrush accent at bottom-right
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(9, 11, 2, 2);
+  ctx.fillRect(10, 10, 2, 2);
+  ctx.fillRect(11, 9, 2, 2);
+  ctx.fillRect(12, 8, 2, 2);
+  ctx.fillRect(13, 7, 2, 2);
+
+  ctx.fillStyle = '#FFE040';
+  ctx.fillRect(9, 12, 1, 1);
+  ctx.fillStyle = '#F09830';
+  ctx.fillRect(10, 11, 1, 1);
+  ctx.fillStyle = '#1868D8';
+  ctx.fillRect(11, 10, 1, 1);
+  ctx.fillRect(12, 9, 1, 1);
+  ctx.fillRect(13, 8, 1, 1);
+};
