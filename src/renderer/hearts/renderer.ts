@@ -319,7 +319,11 @@ export class HeartsRenderer {
       prevBtn.x !== layout.actionButton.x ||
       prevBtn.y !== layout.actionButton.y ||
       prevBtn.w !== layout.actionButton.w ||
-      prevBtn.h !== layout.actionButton.h
+      prevBtn.h !== layout.actionButton.h ||
+      prevBtn.leftPct !== layout.actionButton.leftPct ||
+      prevBtn.topPct !== layout.actionButton.topPct ||
+      prevBtn.widthPct !== layout.actionButton.widthPct ||
+      prevBtn.heightPct !== layout.actionButton.heightPct
     ) {
       this.callbacks.onLayoutChange?.(layout.actionButton);
     }

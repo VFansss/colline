@@ -10,7 +10,8 @@
   height: 100%;
 }
 
-.win2k-window.minesweeper-window.is-maximized .minesweeper-canvas {
+.win2k-window.minesweeper-window.is-maximized .minesweeper-canvas,
+.win2k-window.minesweeper-window.is-custom-size .minesweeper-canvas {
   box-shadow:
     3px 0 0 #808080,
     0 3px 0 #808080,

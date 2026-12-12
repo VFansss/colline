@@ -110,3 +110,111 @@ export const drawCollineStartIcon: Attachment<HTMLCanvasElement> = (canvas) => {
   ctx.fillRect(2, 9, 4, 1);
   ctx.fillRect(6, 10, 3, 1);
 };
+
+export const drawFullscreenIcon: Attachment<HTMLCanvasElement> = (canvas) => {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, 16, 16);
+
+  // Original 16x16 pixel fullscreen monitor icon with four corner expand arrows
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(1, 1, 14, 14);
+
+  ctx.fillStyle = '#008080';
+  ctx.fillRect(2, 2, 12, 12);
+
+  ctx.fillStyle = '#FFFFFF';
+  // Top-left arrow
+  ctx.fillRect(3, 3, 3, 1);
+  ctx.fillRect(3, 4, 1, 2);
+  ctx.fillRect(4, 4, 1, 1);
+  ctx.fillRect(5, 5, 1, 1);
+
+  // Top-right arrow
+  ctx.fillRect(10, 3, 3, 1);
+  ctx.fillRect(12, 4, 1, 2);
+  ctx.fillRect(11, 4, 1, 1);
+  ctx.fillRect(10, 5, 1, 1);
+
+  // Bottom-left arrow
+  ctx.fillRect(3, 12, 3, 1);
+  ctx.fillRect(3, 10, 1, 2);
+  ctx.fillRect(4, 11, 1, 1);
+  ctx.fillRect(5, 10, 1, 1);
+
+  // Bottom-right arrow
+  ctx.fillRect(10, 12, 3, 1);
+  ctx.fillRect(12, 10, 1, 2);
+  ctx.fillRect(11, 11, 1, 1);
+  ctx.fillRect(10, 10, 1, 1);
+};
+
+export const drawDisplayIcon: Attachment<HTMLCanvasElement> = (canvas) => {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, 16, 16);
+
+  // Original 16x16 desktop CRT monitor icon for Display Properties
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(1, 1, 14, 11);
+  ctx.fillRect(5, 12, 6, 2);
+  ctx.fillRect(3, 14, 10, 1);
+
+  ctx.fillStyle = '#D4D0C8';
+  ctx.fillRect(2, 2, 12, 9);
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(6, 12, 4, 2);
+  ctx.fillRect(4, 14, 8, 1);
+
+  // Teal CRT screen with miniature card window + green LED
+  ctx.fillStyle = '#008080';
+  ctx.fillRect(3, 3, 10, 6);
+  ctx.fillStyle = '#0A246A';
+  ctx.fillRect(4, 4, 7, 1);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(4, 5, 7, 3);
+  ctx.fillStyle = '#D80000';
+  ctx.fillRect(5, 6, 2, 1);
+  ctx.fillStyle = '#00E040';
+  ctx.fillRect(11, 10, 2, 1);
+};
+
+export const drawCardBuilderIcon: Attachment<HTMLCanvasElement> = (canvas) => {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, 16, 16);
+
+  // Classic white playing card silhouette
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(2, 1, 10, 13);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(3, 2, 8, 11);
+
+  // Crisp red heart pip inside card
+  ctx.fillStyle = '#D80000';
+  ctx.fillRect(5, 4, 2, 2);
+  ctx.fillRect(8, 4, 2, 2);
+  ctx.fillRect(5, 6, 5, 1);
+  ctx.fillRect(6, 7, 3, 1);
+  ctx.fillRect(7, 8, 1, 1);
+
+  // Diagonal blue/gold paintbrush accent at bottom-right
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(9, 11, 2, 2);
+  ctx.fillRect(10, 10, 2, 2);
+  ctx.fillRect(11, 9, 2, 2);
+  ctx.fillRect(12, 8, 2, 2);
+  ctx.fillRect(13, 7, 2, 2);
+
+  ctx.fillStyle = '#FFE040';
+  ctx.fillRect(9, 12, 1, 1);
+  ctx.fillStyle = '#F09830';
+  ctx.fillRect(10, 11, 1, 1);
+  ctx.fillStyle = '#1868D8';
+  ctx.fillRect(11, 10, 1, 1);
+  ctx.fillRect(12, 9, 1, 1);
+  ctx.fillRect(13, 8, 1, 1);
+};

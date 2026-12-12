@@ -19,14 +19,36 @@ export interface StorageLike {
 
 export type SupportedLocale = 'it' | 'en';
 
+export interface WindowBounds {
+  readonly x: number;
+  readonly y: number;
+  readonly width?: number;
+  readonly height?: number;
+}
+
 export interface WindowPref {
   readonly maximized: boolean;
+  readonly x?: number;
+  readonly y?: number;
+  readonly width?: number;
+  readonly height?: number;
 }
+
+export interface DisplaySettings {
+  readonly largeCards: boolean;
+  readonly defaultMaximized: boolean;
+}
+
+export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
+  largeCards: false,
+  defaultMaximized: false,
+};
 
 export interface GlobalUiSettings {
   readonly version: 1;
   readonly locale: SupportedLocale | null;
   readonly activeGame: string | null;
+  readonly display: DisplaySettings;
   readonly windowPrefs: Readonly<Record<string, WindowPref>>;
 }
 
@@ -40,6 +62,7 @@ export const DEFAULT_GLOBAL_UI_SETTINGS: GlobalUiSettings = {
   version: 1,
   locale: null,
   activeGame: null,
+  display: { ...DEFAULT_DISPLAY_SETTINGS },
   windowPrefs: {},
 };
 

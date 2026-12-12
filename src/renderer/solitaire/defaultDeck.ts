@@ -139,6 +139,192 @@ const RANK_GLYPHS: Record<string, readonly string[]> = {
   ],
 };
 
+// Bold 2px-stroke 8x11 (and 3x11 / 6x11 for "10") glyphs for Jumbo-Index mode
+const LARGE_RANK_GLYPHS: Record<string, readonly string[]> = {
+  A: [
+    '...##...',
+    '..####..',
+    '.##..##.',
+    '##....##',
+    '##....##',
+    '########',
+    '########',
+    '##....##',
+    '##....##',
+    '##....##',
+    '##....##',
+  ],
+  '2': [
+    '.######.',
+    '########',
+    '##....##',
+    '......##',
+    '.....##.',
+    '...###..',
+    '.###....',
+    '##......',
+    '##......',
+    '########',
+    '########',
+  ],
+  '3': [
+    '.######.',
+    '########',
+    '......##',
+    '......##',
+    '..#####.',
+    '..#####.',
+    '......##',
+    '......##',
+    '##....##',
+    '########',
+    '.######.',
+  ],
+  '4': [
+    '....###.',
+    '...####.',
+    '..##.##.',
+    '.##..##.',
+    '##...##.',
+    '########',
+    '########',
+    '.....##.',
+    '.....##.',
+    '.....##.',
+    '.....##.',
+  ],
+  '5': [
+    '########',
+    '########',
+    '##......',
+    '##......',
+    '#######.',
+    '########',
+    '......##',
+    '......##',
+    '##....##',
+    '########',
+    '.######.',
+  ],
+  '6': [
+    '.######.',
+    '########',
+    '##......',
+    '##......',
+    '#######.',
+    '########',
+    '##....##',
+    '##....##',
+    '##....##',
+    '########',
+    '.######.',
+  ],
+  '7': [
+    '########',
+    '########',
+    '......##',
+    '.....##.',
+    '....##..',
+    '...##...',
+    '..##....',
+    '..##....',
+    '..##....',
+    '..##....',
+    '..##....',
+  ],
+  '8': [
+    '.######.',
+    '########',
+    '##....##',
+    '##....##',
+    '.######.',
+    '.######.',
+    '##....##',
+    '##....##',
+    '##....##',
+    '########',
+    '.######.',
+  ],
+  '9': [
+    '.######.',
+    '########',
+    '##....##',
+    '##....##',
+    '##....##',
+    '########',
+    '.#######',
+    '......##',
+    '......##',
+    '########',
+    '.######.',
+  ],
+  '1': [
+    '.##',
+    '###',
+    '###',
+    '.##',
+    '.##',
+    '.##',
+    '.##',
+    '.##',
+    '.##',
+    '###',
+    '###',
+  ],
+  '0': [
+    '.####.',
+    '######',
+    '##..##',
+    '##..##',
+    '##..##',
+    '##..##',
+    '##..##',
+    '##..##',
+    '##..##',
+    '######',
+    '.####.',
+  ],
+  J: [
+    '..######',
+    '..######',
+    '.....##.',
+    '.....##.',
+    '.....##.',
+    '.....##.',
+    '.....##.',
+    '##...##.',
+    '##...##.',
+    '#######.',
+    '.#####..',
+  ],
+  Q: [
+    '.######.',
+    '########',
+    '##....##',
+    '##....##',
+    '##....##',
+    '##....##',
+    '##.##.##',
+    '##..####',
+    '##...##.',
+    '########',
+    '.#####.#',
+  ],
+  K: [
+    '##....##',
+    '##...##.',
+    '##..##..',
+    '##.##...',
+    '####....',
+    '####....',
+    '##.##...',
+    '##..##..',
+    '##...##.',
+    '##....##',
+    '##....##',
+  ],
+};
+
 // 7x7 mini corner suit glyphs
 const MINI_SUITS: Record<Suit, readonly string[]> = {
   0: [
@@ -354,6 +540,34 @@ function drawCornerIndices(
     drawBitmap(ctx, RANK_GLYPHS[label]!, CARD_W - 3 - 5, CARD_H - 3 - 7, color, true);
   }
   drawBitmap(ctx, MINI_SUITS[suit], CARD_W - 2 - 7, CARD_H - 12 - 7, color, true);
+}
+
+function drawLargeCornerIndices(
+  ctx: CanvasRenderingContext2D,
+  rank: Rank,
+  suit: Suit,
+  color: string,
+): void {
+  const label = rankLabel(rank);
+  // Bold top-left numeral (x=2..11) + top-right 11x11 suit (x=58..68) remain unobstructed in stacks.
+  if (label === '10') {
+    drawBitmap(ctx, LARGE_RANK_GLYPHS['1']!, 2, 2, color, false);
+    drawBitmap(ctx, LARGE_RANK_GLYPHS['0']!, 6, 2, color, false);
+  } else {
+    drawBitmap(ctx, LARGE_RANK_GLYPHS[label]!, 3, 2, color, false);
+  }
+  drawBitmap(ctx, MINI_SUITS[suit], 3, 15, color, false);
+  drawBitmap(ctx, PIP_SUITS[suit], 58, 2, color, false);
+
+  // Exact 180-degree rotated bottom indices + bottom-left suit
+  if (label === '10') {
+    drawBitmap(ctx, LARGE_RANK_GLYPHS['1']!, CARD_W - 2 - 3, CARD_H - 2 - 11, color, true);
+    drawBitmap(ctx, LARGE_RANK_GLYPHS['0']!, CARD_W - 6 - 6, CARD_H - 2 - 11, color, true);
+  } else {
+    drawBitmap(ctx, LARGE_RANK_GLYPHS[label]!, CARD_W - 3 - 8, CARD_H - 2 - 11, color, true);
+  }
+  drawBitmap(ctx, MINI_SUITS[suit], CARD_W - 3 - 7, CARD_H - 15 - 7, color, true);
+  drawBitmap(ctx, PIP_SUITS[suit], 2, CARD_H - 2 - 11, color, true);
 }
 
 function drawNumberedPips(
@@ -594,14 +808,36 @@ function drawCourtIllustration(
   ctx.fillRect(15, 47, 41, 1);
 }
 
-function createCardFaceSprite(suit: Suit, rank: Rank): HTMLCanvasElement {
+export function drawCardCornerIndices(
+  ctx: CanvasRenderingContext2D,
+  suit: Suit,
+  rank: Rank,
+  largePrint = false,
+): void {
+  const color = suit === 1 || suit === 2 ? '#FF0000' : '#000000';
+  if (largePrint) {
+    drawLargeCornerIndices(ctx, rank, suit, color);
+  } else {
+    drawCornerIndices(ctx, rank, suit, color);
+  }
+}
+
+function createCardFaceSprite(
+  suit: Suit,
+  rank: Rank,
+  largePrint = false,
+): HTMLCanvasElement {
   const { canvas, ctx } = createOffscreenCardCanvas();
   const color = suit === 1 || suit === 2 ? '#FF0000' : '#000000';
 
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, CARD_W, CARD_H);
 
-  drawCornerIndices(ctx, rank, suit, color);
+  if (largePrint) {
+    drawLargeCornerIndices(ctx, rank, suit, color);
+  } else {
+    drawCornerIndices(ctx, rank, suit, color);
+  }
 
   if (rank >= 11) {
     drawCourtIllustration(ctx, rank as 11 | 12 | 13, suit, color);
@@ -933,12 +1169,19 @@ function createEmptyStockBlockedSprite(): HTMLCanvasElement {
   return canvas;
 }
 
-export function createDefaultCardAtlas(): CardAtlas {
+export interface DefaultDeckOptions {
+  readonly largePrint?: boolean;
+}
+
+export function createDefaultCardAtlas(
+  options: DefaultDeckOptions = {},
+): CardAtlas {
+  const largePrint = options.largePrint ?? false;
   const faces = new Map<number, HTMLCanvasElement>();
   for (let suit = 0; suit < 4; suit++) {
     for (let rank = 1; rank <= 13; rank++) {
       const id = suit * 13 + rank;
-      faces.set(id, createCardFaceSprite(suit as Suit, rank as Rank));
+      faces.set(id, createCardFaceSprite(suit as Suit, rank as Rank, largePrint));
     }
   }
 
@@ -955,4 +1198,20 @@ export function createDefaultCardAtlas(): CardAtlas {
     emptyStockBlocked: createEmptyStockBlockedSprite(),
     isCustom: false,
   };
+}
+
+let cachedNormalAtlas: CardAtlas | null = null;
+let cachedLargeAtlas: CardAtlas | null = null;
+
+export function getSharedDefaultCardAtlas(largePrint = false): CardAtlas {
+  if (largePrint) {
+    if (!cachedLargeAtlas) {
+      cachedLargeAtlas = createDefaultCardAtlas({ largePrint: true });
+    }
+    return cachedLargeAtlas;
+  }
+  if (!cachedNormalAtlas) {
+    cachedNormalAtlas = createDefaultCardAtlas({ largePrint: false });
+  }
+  return cachedNormalAtlas;
 }

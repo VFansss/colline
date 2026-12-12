@@ -101,6 +101,7 @@ export class MinesweeperRenderer {
     availW: number,
     availH: number,
     allowUpscale: boolean,
+    continuousUpscale = false,
   ): DisplaySizeResult {
     const size = computeDisplaySize(
       this.layout.canvasW,
@@ -108,6 +109,7 @@ export class MinesweeperRenderer {
       availW,
       availH,
       allowUpscale,
+      continuousUpscale,
     );
     this.canvas.style.width = `${size.cssW}px`;
     this.canvas.style.height = `${size.cssH}px`;

@@ -223,7 +223,19 @@
   line-height: 1.35;
 }
 
+@media (min-width: 821px) {
+  .desktop-viewport.is-large-cards
+    .win2k-window.spider-window:not(.is-maximized):not(.is-custom-size) {
+    width: min(1080px, 100%);
+    height: min(720px, 100%);
+  }
+}
+
 @media (max-width: 820px) {
+  .spider-window .win-resize-handle {
+    display: none;
+  }
+
   .win2k-window.spider-window {
     inset: 0;
     margin: 0;

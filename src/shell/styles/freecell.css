@@ -13,7 +13,8 @@
   background-color: #007f00;
 }
 
-.win2k-window.freecell-window.is-maximized .freecell-client-area {
+.win2k-window.freecell-window.is-maximized .freecell-client-area,
+.win2k-window.freecell-window.is-custom-size .freecell-client-area {
   width: 100%;
   height: auto;
   flex: 1 1 auto;
@@ -161,7 +162,28 @@
   justify-content: center;
 }
 
+@media (min-width: 649px) {
+  .desktop-viewport.is-large-cards
+    .win2k-window.freecell-window:not(.is-maximized):not(.is-custom-size) {
+    width: min(880px, 100%);
+    height: min(620px, 100%);
+  }
+
+  .desktop-viewport.is-large-cards
+    .win2k-window.freecell-window:not(.is-maximized):not(.is-custom-size)
+    .freecell-client-area {
+    width: 100%;
+    height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
 @media (max-width: 648px) {
+  .freecell-window .win-resize-handle {
+    display: none;
+  }
+
   .win2k-window.freecell-window {
     inset: 0;
     margin: 0;

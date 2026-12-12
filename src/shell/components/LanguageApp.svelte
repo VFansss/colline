@@ -1,5 +1,7 @@
 <script lang="ts">
+  import type { WindowBounds } from '../../core/storage';
   import { m } from '../../paraglide/messages';
+  import { createWindowFrame } from '../desktop/windowFrame';
   import {
     changeLocale,
     getActiveLocale,
@@ -9,18 +11,41 @@
 
   interface Props {
     focused: boolean;
+    bounds?: WindowBounds | undefined;
     zIndex: number;
     onFocus: () => void;
     onMinimize: () => void;
+    onCommitBounds?: (bounds: WindowBounds) => void;
     onClose: () => void;
   }
 
-  let { focused, zIndex, onFocus, onMinimize, onClose }: Props = $props();
+  let {
+    focused,
+    bounds,
+    zIndex,
+    onFocus,
+    onMinimize,
+    onCommitBounds,
+    onClose,
+  }: Props = $props();
 
   let locale = $derived(getActiveLocale());
+
+  const { attachFrame, syncFrame } = createWindowFrame({
+    resizable: false,
+    minWidth: 220,
+    minHeight: 160,
+    mobileBreakpoint: 615,
+    isMaximized: () => false,
+    getBounds: () => bounds,
+    onFocus: () => onFocus(),
+    onCommitBounds: (b) => onCommitBounds?.(b),
+  });
 </script>
 
 <div
+  {@attach attachFrame}
+  {@attach syncFrame}
   class={['win2k-window', 'lang-window']}
   data-window-id="language"
   style:z-index={zIndex}

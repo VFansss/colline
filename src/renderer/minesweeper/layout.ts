@@ -150,6 +150,7 @@ export function computeDisplaySize(
   availW: number,
   availH: number,
   allowUpscale: boolean,
+  continuousUpscale = false,
 ): DisplaySizeResult {
   const safeAvailW = Math.max(1, Math.floor(availW));
   const safeAvailH = Math.max(1, Math.floor(availH));
@@ -157,6 +158,17 @@ export function computeDisplaySize(
 
   if (!allowUpscale) {
     if (fitScale >= 1) {
+      return { cssW: canvasW, cssH: canvasH, scale: 1 };
+    }
+    return {
+      cssW: Math.max(1, Math.floor(canvasW * fitScale)),
+      cssH: Math.max(1, Math.floor(canvasH * fitScale)),
+      scale: fitScale,
+    };
+  }
+
+  if (continuousUpscale) {
+    if (fitScale === 1) {
       return { cssW: canvasW, cssH: canvasH, scale: 1 };
     }
     return {

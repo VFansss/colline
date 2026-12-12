@@ -198,7 +198,7 @@
             <input
               type="file"
               class="hidden-file-input"
-              accept=".dll,.exe"
+              accept=".dll,.png,.jpg,.jpeg,.webp"
               onchange={handleFileChange}
             />
           </label>

@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
+  import { computeLargeCardLogicalSize } from '../../core/desktop';
   import {
     DEFAULT_SESSION_STATS,
     FreecellEngine,
@@ -13,14 +15,20 @@
     type HudSnapshot,
     type SessionStats,
   } from '../../core/freecell';
+  import type { WindowBounds } from '../../core/storage';
   import { m } from '../../paraglide/messages';
-  import { loadCardsDllFromBuffer } from '../../pe';
-  import { FreecellRenderer } from '../../renderer/freecell';
+  import {
+    FREECELL_DEFAULT_H,
+    FREECELL_DEFAULT_W,
+    FreecellRenderer,
+  } from '../../renderer/freecell';
   import {
     createByorCardAtlas,
-    createDefaultCardAtlas,
+    getSharedDefaultCardAtlas,
+    loadCardsPackageFromFile,
     type CardAtlas,
   } from '../../renderer/solitaire';
+  import { createWindowFrame } from '../desktop/windowFrame';
   import '../styles/freecell.css';
   import ByorCardsDialog from './freecell/ByorCardsDialog.svelte';
   import FreecellEndDialog from './freecell/FreecellEndDialog.svelte';
@@ -62,11 +70,14 @@
     focused: boolean;
     minimized: boolean;
     maximized: boolean;
+    largeCards?: boolean;
+    bounds?: WindowBounds | undefined;
     zIndex: number;
     aboutOpen: boolean;
     onFocus: () => void;
     onMinimize: () => void;
     onToggleMaximize: () => void;
+    onCommitBounds?: (bounds: WindowBounds) => void;
     onClose: () => void;
   }
 
@@ -74,11 +85,14 @@
     focused,
     minimized,
     maximized,
+    largeCards = false,
+    bounds,
     zIndex,
     aboutOpen,
     onFocus,
     onMinimize,
     onToggleMaximize,
+    onCommitBounds,
     onClose,
   }: Props = $props();
 
@@ -99,7 +113,10 @@
   let session = $state<SessionStats>({ ...DEFAULT_SESSION_STATS });
   let outcomeRecorded = false;
 
-  let currentAtlas = $state.raw<CardAtlas>(createDefaultCardAtlas());
+  let customAtlas = $state.raw<CardAtlas | null>(null);
+  let currentAtlas = $derived<CardAtlas>(
+    customAtlas ?? getSharedDefaultCardAtlas(largeCards),
+  );
   let menuOpen = $state<boolean>(false);
   let activeDialog = $state<ActiveDialog>(null);
   let isDragOverFile = $state<boolean>(false);
@@ -108,6 +125,7 @@
 
   let windowEl: HTMLDivElement | null = null;
   let renderer: FreecellRenderer | null = null;
+  let syncPlayfieldSize: (() => void) | null = null;
 
   let windowTitle = $derived(
     m.freecell_window_title({ num: String(hud.gameNumber) }),
@@ -151,6 +169,18 @@
       }
     };
   };
+
+  const { attachFrame, syncFrame } = createWindowFrame({
+    resizable: true,
+    minWidth: 380,
+    minHeight: 300,
+    mobileBreakpoint: 648,
+    isMaximized: () => maximized,
+    getBounds: () => bounds,
+    onFocus: () => onFocus(),
+    onToggleMaximize: () => onToggleMaximize(),
+    onCommitBounds: (b) => onCommitBounds?.(b),
+  });
 
   const mountCanvas: Attachment<HTMLCanvasElement> = (canvasEl) => {
     const r = new FreecellRenderer(
@@ -204,7 +234,7 @@
           };
         },
       },
-      currentAtlas,
+      untrack(() => currentAtlas),
     );
     renderer = r;
 
@@ -213,6 +243,16 @@
       if (!playfield) return;
       const rect = playfield.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
+      if (largeCards) {
+        const next = computeLargeCardLogicalSize(
+          rect.width,
+          rect.height,
+          FREECELL_DEFAULT_W,
+          FREECELL_DEFAULT_H,
+        );
+        r.resize(next.width, next.height);
+        return;
+      }
       if (rect.width >= 624) {
         r.resize(Math.floor(rect.width), Math.floor(rect.height));
       } else {
@@ -223,6 +263,7 @@
         r.resize(624, logicalH);
       }
     };
+    syncPlayfieldSize = syncSize;
 
     syncSize();
     const observer = new ResizeObserver(syncSize);
@@ -232,11 +273,21 @@
 
     return () => {
       observer.disconnect();
+      if (syncPlayfieldSize === syncSize) {
+        syncPlayfieldSize = null;
+      }
       r.destroy();
       if (renderer === r) {
         renderer = null;
       }
     };
+  };
+
+  const syncDisplayMode: Attachment<HTMLCanvasElement> = () => {
+    const atlas = currentAtlas;
+    void largeCards;
+    renderer?.setAtlas(atlas);
+    syncPlayfieldSize?.();
   };
 
   function startNewRandomGame(): void {
@@ -329,10 +380,9 @@
 
   async function handleLoadDllFile(file: File): Promise<void> {
     try {
-      const buffer = await file.arrayBuffer();
-      const parsed = loadCardsDllFromBuffer(buffer);
-      const nextAtlas = createByorCardAtlas(parsed, createDefaultCardAtlas());
-      currentAtlas = nextAtlas;
+      const parsed = await loadCardsPackageFromFile(file);
+      const nextAtlas = createByorCardAtlas(parsed, getSharedDefaultCardAtlas(false));
+      customAtlas = nextAtlas;
       renderer?.setAtlas(nextAtlas);
       byorDialogError = null;
       showToast(m.byor_loaded({ backs: String(parsed.backs.size) }));
@@ -344,9 +394,8 @@
   }
 
   function handleResetDefaultAtlas(): void {
-    const next = createDefaultCardAtlas();
-    currentAtlas = next;
-    renderer?.setAtlas(next);
+    customAtlas = null;
+    renderer?.setAtlas(getSharedDefaultCardAtlas(largeCards));
     byorDialogError = null;
     showToast(m.byor_restored());
   }
@@ -443,6 +492,8 @@
 
 <div
   {@attach attachWindow}
+  {@attach attachFrame}
+  {@attach syncFrame}
   class={[
     'win2k-window',
     'freecell-window',
@@ -597,7 +648,11 @@
 
   <div class="client-area freecell-client-area">
     <div class="playfield-wrap">
-      <canvas {@attach mountCanvas} class="freecell-canvas"></canvas>
+      <canvas
+        {@attach mountCanvas}
+        {@attach syncDisplayMode}
+        class="freecell-canvas"
+      ></canvas>
 
       {#if isDragOverFile}
         <div class="drop-overlay">{m.drop_dll_overlay()}</div>

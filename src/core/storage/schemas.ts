@@ -5,11 +5,17 @@ import {
   type SolitaireBackId,
 } from '../solitaire';
 import {
+  DEFAULT_DISPLAY_SETTINGS,
   DEFAULT_GLOBAL_UI_SETTINGS,
+  type DisplaySettings,
   type GlobalUiSettings,
   type SolitaireSettings,
   type WindowPref,
 } from './types';
+
+function isFiniteInRange(value: unknown, min: number, max: number): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
+}
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -28,6 +34,7 @@ export function sanitizeGlobalUiSettings(raw: unknown): GlobalUiSettings {
   if (!isPlainObject(raw)) {
     return {
       ...DEFAULT_GLOBAL_UI_SETTINGS,
+      display: { ...DEFAULT_DISPLAY_SETTINGS },
       windowPrefs: {},
     };
   }
@@ -38,6 +45,18 @@ export function sanitizeGlobalUiSettings(raw: unknown): GlobalUiSettings {
       ? raw.activeGame
       : null;
 
+  const rawDisplay = isPlainObject(raw.display) ? raw.display : {};
+  const display: DisplaySettings = {
+    largeCards:
+      typeof rawDisplay.largeCards === 'boolean'
+        ? rawDisplay.largeCards
+        : DEFAULT_DISPLAY_SETTINGS.largeCards,
+    defaultMaximized:
+      typeof rawDisplay.defaultMaximized === 'boolean'
+        ? rawDisplay.defaultMaximized
+        : DEFAULT_DISPLAY_SETTINGS.defaultMaximized,
+  };
+
   const windowPrefs: Record<string, WindowPref> = {};
   if (isPlainObject(raw.windowPrefs)) {
     for (const [winId, pref] of Object.entries(raw.windowPrefs)) {
@@ -45,7 +64,18 @@ export function sanitizeGlobalUiSettings(raw: unknown): GlobalUiSettings {
         continue;
       }
       if (typeof pref.maximized === 'boolean') {
-        windowPrefs[winId] = { maximized: pref.maximized };
+        const sanitizedPref: WindowPref = {
+          maximized: pref.maximized,
+          ...(isFiniteInRange(pref.x, -10000, 10000) &&
+          isFiniteInRange(pref.y, -10000, 10000)
+            ? { x: Math.round(pref.x), y: Math.round(pref.y) }
+            : {}),
+          ...(isFiniteInRange(pref.width, 120, 10000) &&
+          isFiniteInRange(pref.height, 120, 10000)
+            ? { width: Math.round(pref.width), height: Math.round(pref.height) }
+            : {}),
+        };
+        windowPrefs[winId] = sanitizedPref;
       }
     }
   }
@@ -54,6 +84,7 @@ export function sanitizeGlobalUiSettings(raw: unknown): GlobalUiSettings {
     version: 1,
     locale,
     activeGame,
+    display,
     windowPrefs,
   };
 }

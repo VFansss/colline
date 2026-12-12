@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_DISPLAY_SETTINGS,
   DEFAULT_GLOBAL_UI_SETTINGS,
   DEFAULT_SOLITAIRE_SETTINGS,
   MemoryStorage,
@@ -41,6 +42,7 @@ describe('SettingsStore & schemas', () => {
         version: 1,
         locale: 'en',
         activeGame: 'solitaire',
+        display: { largeCards: true, defaultMaximized: false },
         windowPrefs: {
           solitaire: { maximized: true },
           minesweeper: { maximized: false },
@@ -75,6 +77,7 @@ describe('SettingsStore & schemas', () => {
       version: 1,
       locale: 'en',
       activeGame: 'solitaire',
+      display: { largeCards: true, defaultMaximized: false },
       windowPrefs: {
         solitaire: { maximized: true },
         minesweeper: { maximized: false },
@@ -107,6 +110,99 @@ describe('SettingsStore & schemas', () => {
     );
   });
 
+  it('persists and sanitizes optional window position and size bounds in global settings', () => {
+    const backing = new MemoryStorage();
+    const store = createSettingsStore(backing);
+
+    expect(
+      store.writeGlobal('settings', {
+        version: 1,
+        locale: 'it',
+        activeGame: 'solitaire',
+        display: DEFAULT_DISPLAY_SETTINGS,
+        windowPrefs: {
+          solitaire: {
+            maximized: false,
+            x: 120.4,
+            y: 44.6,
+            width: 640.2,
+            height: 480.8,
+          },
+          language: {
+            maximized: false,
+            x: 20,
+            y: 30,
+          },
+        },
+      }),
+    ).toBe(true);
+
+    expect(store.readGlobal('settings', sanitizeGlobalUiSettings)).toEqual({
+      version: 1,
+      locale: 'it',
+      activeGame: 'solitaire',
+      display: DEFAULT_DISPLAY_SETTINGS,
+      windowPrefs: {
+        solitaire: {
+          maximized: false,
+          x: 120,
+          y: 45,
+          width: 640,
+          height: 481,
+        },
+        language: {
+          maximized: false,
+          x: 20,
+          y: 30,
+        },
+      },
+    });
+
+    expect(
+      sanitizeGlobalUiSettings({
+        version: 1,
+        locale: 'en',
+        activeGame: 'minesweeper',
+        display: { largeCards: true, defaultMaximized: 'invalid' },
+        windowPrefs: {
+          partialPos: { maximized: false, x: 100 },
+          tooSmallSize: {
+            maximized: true,
+            x: 10,
+            y: 20,
+            width: 50,
+            height: 400,
+          },
+          nonFiniteSize: {
+            maximized: false,
+            x: 10,
+            y: 20,
+            width: Number.POSITIVE_INFINITY,
+            height: 300,
+          },
+          outOfRangePos: {
+            maximized: false,
+            x: -20000,
+            y: 10,
+            width: 300,
+            height: 300,
+          },
+        },
+      }),
+    ).toEqual({
+      version: 1,
+      locale: 'en',
+      activeGame: 'minesweeper',
+      display: { largeCards: true, defaultMaximized: false },
+      windowPrefs: {
+        partialPos: { maximized: false },
+        tooSmallSize: { maximized: true, x: 10, y: 20 },
+        nonFiniteSize: { maximized: false, x: 10, y: 20 },
+        outOfRangePos: { maximized: false, width: 300, height: 300 },
+      },
+    });
+  });
+
   it('sanitizes corrupt JSON and invalid fields per property', () => {
     const backing = new MemoryStorage();
     const store = createSettingsStore(backing);
@@ -126,6 +222,7 @@ describe('SettingsStore & schemas', () => {
         version: 99,
         locale: 'fr',
         activeGame: '  ',
+        display: { largeCards: 'yes', defaultMaximized: true },
         windowPrefs: {
           solitaire: { maximized: true },
           broken: { maximized: 'yes' },
@@ -136,6 +233,7 @@ describe('SettingsStore & schemas', () => {
       version: 1,
       locale: null,
       activeGame: null,
+      display: { largeCards: false, defaultMaximized: true },
       windowPrefs: {
         solitaire: { maximized: true },
       },
